@@ -2,10 +2,10 @@ import os
 import pandas as pd
 from typing import Dict, List
 
-FEATURE_COLUMNS = ["Hour","HR", "O2Sat", "Temp", "SBP", "MAP", "DBP", "Resp", "EtCO2", "BaseExcess", "HCO3", "FiO2", "pH", "PaCO2", "SaO2", "AST",
+FEATURE_COLUMNS = ["HR", "O2Sat", "Temp", "SBP", "MAP", "DBP", "Resp", "EtCO2", "BaseExcess", "HCO3", "FiO2", "pH", "PaCO2", "SaO2", "AST",
                     "BUN", "Alkalinephos", "Calcium", "Chloride", "Creatinine", "Bilirubin_direct", "Glucose", "Lactate",
                     "Magnesium", "Phosphate", "Potassium", "Bilirubin_total", "TroponinI", "Hct", "Hgb", "PTT", "WBC", "Fibrinogen",
-                    "Platelets", "Age", "Gender", "Unit1", "Unit2", "HospAdmTime", "ICULOS"]
+                    "Platelets", "Age", "Gender"]
 
 class PatientRecord:
     def __init__(self, patient_id:str, data:pd.DataFrame):
