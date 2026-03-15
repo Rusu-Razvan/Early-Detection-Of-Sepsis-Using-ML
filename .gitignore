@@ -4,3 +4,9 @@ env/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+
+Data/Dataset.csv
+X_train.npy
+Y_train.npy
+X_test.npy
+Y_test.npy

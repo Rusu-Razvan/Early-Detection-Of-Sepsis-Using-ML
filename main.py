@@ -8,7 +8,7 @@ import numpy as np
 def main():
 
     data_dir = os.path.dirname(os.path.abspath(__file__))
-    path = os.path.join(data_dir, "Dataset.csv")
+    path = os.path.join(data_dir, "Data", "Dataset.csv")
 
     print(f"Path: {path}\n",)
 
@@ -19,9 +19,9 @@ def main():
     if os.path.exists("X_train.npy"):
         print("Loading precomputed data\n")
         X_train = np.load("X_train.npy")
-        y_train = np.load("y_train.npy")
+        Y_train = np.load("Y_train.npy")
         X_test = np.load("X_test.npy")
-        y_test = np.load("y_test.npy")
+        Y_test = np.load("Y_test.npy")
 
         print("Loaded precomputed data\n")
 
@@ -41,31 +41,31 @@ def main():
         print("Computed global means\n")
         print(f"Global means:\n{global_means}\n")
 
-        X_train, y_train = process.create_windows(train_patients, global_means)
+        X_train, Y_train = process.create_windows(train_patients, global_means)
 
         print("Created windows, X_train, Y_train with train patients")
 
-        X_test, y_test = process.create_windows(test_patients, global_means)
+        X_test, Y_test = process.create_windows(test_patients, global_means)
 
         print("Created windows, X_test, Y_test with test patients")
 
         np.save("X_train.npy", X_train)
-        np.save("y_train.npy", y_train)
+        np.save("Y_train.npy", Y_train)
         np.save("X_test.npy", X_test)
-        np.save("y_test.npy", y_test)
+        np.save("Y_test.npy", Y_test)
 
 
     print("Train class distribution:")
-    unique, counts = np.unique(y_train, return_counts=True)
+    unique, counts = np.unique(Y_train, return_counts=True)
     print(dict(zip(unique, counts)))
 
     print("Test class distribution:")
-    unique, counts = np.unique(y_test, return_counts=True)
+    unique, counts = np.unique(Y_test, return_counts=True)
     print(dict(zip(unique, counts)))
 
     
-    rf.train(X_train, y_train)
-    rf.evaluate(X_test, y_test)
+    rf.train(X_train, Y_train)
+    rf.evaluate(X_test, Y_test)
 
 
     #print("Created windows, X_test, Y_test with test patients")
