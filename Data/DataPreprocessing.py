@@ -1,6 +1,6 @@
 import numpy as np
 import pandas as pd
-from .DataLoader import PatientRecord, FEATURE_COLUMNS
+from .DataLoader import PatientRecord, FEATURE_COLUMNS, CLINICAL_FEATURES
 from typing import List, Tuple, Dict, Optional
 from sklearn.model_selection import train_test_split
 
@@ -9,21 +9,67 @@ from sklearn.model_selection import train_test_split
 
 class DataPreprocessor:
 
-    def __init__(self, window_size = 6):
+    def __init__(self, window_size = 6, prediction_horizon = 6):
         self.window_size = window_size
+        self.prediction_horizon = prediction_horizon
 
 
+        #MAKE WINDOW BIGGER
+        
 
 
-    def split_patiens(self, patients: Dict[str, PatientRecord], test_size: float = 0.2, random_state: int = 42
-                      ) -> Tuple[List[PatientRecord], List[PatientRecord]]:
+    def split_patients_train_val_test(
+        self,
+        patients: Dict[str, PatientRecord],
+        train_size: float = 0.70,
+        val_size: float = 0.15,
+        test_size: float = 0.15,
+        random_state: int = 42,
+    ) -> Tuple[List[PatientRecord], List[PatientRecord], List[PatientRecord]]:
+
+        if abs((train_size + val_size + test_size) - 1.0) > 1e-9:
+            raise ValueError("train_size + val_size + test_size must sum to 1.0")
+
+        patient_list = list(patients.values())
+        labels_per_patient = [patient.has_sepsis() for patient in patient_list]
+
+        train_val_patients, test_patients, train_val_labels, _ = train_test_split(
+            patient_list,
+            labels_per_patient,
+            test_size=test_size,
+            random_state=random_state,
+            stratify=labels_per_patient,
+        )
+
+        val_ratio_within_train_val = val_size / (train_size + val_size)
+
+        train_patients, val_patients = train_test_split(
+            train_val_patients,
+            test_size=val_ratio_within_train_val,
+            random_state=random_state,
+            stratify=train_val_labels,
+        )
+
+        return train_patients, val_patients, test_patients
+
+
+    '''def split_patiens(
+        self,
+        patients: Dict[str, PatientRecord],
+        test_size: float = 0.2,
+        random_state: int = 42,
+    ) -> Tuple[List[PatientRecord], List[PatientRecord]]:
         
         patient_list = list(patients.values())
         labels_per_patient = [patient.has_sepsis() for patient in patient_list]
-        train_patients, test_patients = train_test_split(patient_list, test_size=test_size, random_state=random_state, stratify=labels_per_patient)
-
+        train_patients, test_patients = train_test_split(
+            patient_list,
+            test_size=test_size,
+            random_state=random_state,
+            stratify=labels_per_patient,
+        )
         return train_patients, test_patients
-    
+    '''
 
 
 
@@ -36,7 +82,7 @@ class DataPreprocessor:
 
     def fill_missing_values(self, df: pd.DataFrame, global_means: Optional[pd.Series] = None) -> pd.DataFrame:
         
-        df = df.ffill().bfill()
+        df = df.ffill()
         
         if df["Gender"].mode().empty:
             df["Gender"] = df["Gender"].fillna(0)
@@ -51,49 +97,94 @@ class DataPreprocessor:
 
 
 
-    def create_windows(self, patients: List[PatientRecord], global_means: Optional[pd.Series] = None) -> Tuple[np.ndarray, np.ndarray]:
+    def add_clinical_features(self, df: pd.DataFrame) -> pd.DataFrame:
+
+        df = df.copy()
+
+        eps = 1e-6
+
+        df["ShockIndex"] = df["HR"] / (df["SBP"] + eps)
+        df["RespRatio"] = df["Resp"] / (df["O2Sat"] + eps)
+        df["Metabolic"] = df["Lactate"] / (df["HCO3"] + eps)
+        df["Perfusion"] = df["MAP"] / (df["HR"] + eps)
+        df["OxygenRatio"] = df["SaO2"] / (df["FiO2"] + eps)
+
+        return df
+
+    
+
+    def compute_features_for_window(self, window: np.ndarray) -> np.ndarray:
+
+        mean = window.mean(axis=0)
+        std = window.std(axis=0)
+        min_ = window.min(axis=0)
+        max_ = window.max(axis=0)
+        last = window[-1]
+        first = window[0]
+
+        delta = last - first
+        range_ = max_ - min_
+        last_vs_mean = last - mean
+
+        x = np.arange(len(window))
+        slope = np.polyfit(x, window, 1)[0]
+
+        diff = np.diff(window, axis=0)
+        mean_diff = diff.mean(axis=0)
+
+        return np.concatenate([
+            mean, std, min_, max_, last,
+            delta, range_, last_vs_mean,
+            slope, mean_diff
+        ])
+
+
+    def create_windows(self, patients: List[PatientRecord], global_means: Optional[pd.Series] = None) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
 
         print("Creating windows for patients.\n")
 
         X = []
         Y = []
+        group_patient_ids = []
 
         for patient in patients:
 
-            print(f"Processing patient {patient.patient_id} ")
+            # print(f"Processing patient {patient.patient_id} ")
 
             df = patient.data.copy()
             df = self.fill_missing_values(df, global_means)
 
-            features = df[FEATURE_COLUMNS].to_numpy()
+            df = self.add_clinical_features(df)
+
+            features = df[FEATURE_COLUMNS + CLINICAL_FEATURES].to_numpy()
             labels = df["SepsisLabel"].to_numpy()
 
             n = len(features)
+            onset_indices = np.where(labels == 1)[0]
+            first_onset = int(onset_indices[0]) if len(onset_indices) > 0 else None
 
             if n < self.window_size:
                 continue
 
             for start in range(n - self.window_size + 1):
 
+                # Keep only pre-onset windows for true early prediction.
+                end = start + self.window_size - 1
+                if first_onset is not None and end >= first_onset:
+                    break
+
                 window = features[start:start + self.window_size]
 
-                mean = window.mean(axis=0)
-                max_ = window.max(axis=0)
-                min_ = window.min(axis=0)
-                last = window[-1]
+                #derived = self.compute_features_for_window(window)
+                #aggregated = np.concatenate([aggregated, derived])
 
-                std = window.std(axis=0)
-                delta = window[-1] - window[0]
+                aggregated = self.compute_features_for_window(window)
 
-                # slope 
-                x = np.arange(self.window_size)
-                slope = np.polyfit(x, window, 1)[0]
-
-                aggregated = np.concatenate([mean, max_, min_, last, std, delta, slope])
 
                 X.append(aggregated)
+                group_patient_ids.append(patient.patient_id)
 
-                for i in range (start + self.window_size, start + 2 * self.window_size - 1):
+                for i in range (start + self.window_size, start + self.window_size + self.prediction_horizon):
                     if i < n and labels[i] == 1:
                         Y.append(1)
                         break
@@ -101,9 +192,9 @@ class DataPreprocessor:
                     Y.append(0)        
 
 
-            print(f"Processed patient {patient.patient_id}: Windows = {len(X)}\n")
+    #        print(f"Processed patient {patient.patient_id}: Windows = {len(X)}\n")
 
-        return np.array(X), np.array(Y)
+        return np.array(X), np.array(Y), np.array(group_patient_ids)
 
     
     

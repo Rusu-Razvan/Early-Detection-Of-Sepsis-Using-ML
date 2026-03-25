@@ -7,6 +7,8 @@ FEATURE_COLUMNS = ["HR", "O2Sat", "Temp", "SBP", "MAP", "DBP", "Resp", "EtCO2", 
                     "Magnesium", "Phosphate", "Potassium", "Bilirubin_total", "TroponinI", "Hct", "Hgb", "PTT", "WBC", "Fibrinogen",
                     "Platelets", "Age", "Gender"]
 
+CLINICAL_FEATURES = ["ShockIndex", "RespRatio", "Metabolic", "Perfusion", "OxygenRatio"]
+
 class PatientRecord:
     def __init__(self, patient_id:str, data:pd.DataFrame):
         self.patient_id = patient_id

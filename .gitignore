@@ -10,3 +10,6 @@ X_train.npy
 Y_train.npy
 X_test.npy
 Y_test.npy
+X_val.npy
+Y_val.npy
+group_patient_ids_train.npy
