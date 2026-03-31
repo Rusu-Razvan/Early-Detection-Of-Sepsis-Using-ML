@@ -75,6 +75,9 @@ class RandomForestModel(AbstractMLModel):
         print(f"Optimal threshold found at recall >= {self.target_recall}: {optimal_threshold} with precision {precision[optimal_idx]} and recall {recall[optimal_idx]}")
         return optimal_threshold
 
+
+    
+
     def get_tuning_data(self, X_train: np.ndarray, Y_train: np.ndarray, group_patient_ids_train: np.ndarray, sample_fraction: float = 0.2, random_state: int = 42):
         
         X_tune, _ , Y_tune, _ , group_tune, _ = train_test_split(
@@ -98,10 +101,10 @@ class RandomForestModel(AbstractMLModel):
         print("Starting hyperparameter tuning for Random Forest...\n")
 
         param_space = {
-        'n_estimators': Integer(100, 200),
+        'n_estimators': Integer(400, 600),
         'max_depth': Integer(25, 40),
         'min_samples_leaf': Integer(10, 25),
-        'max_features': Categorical(['sqrt', 'log2']),
+        'min_samples_split': Integer(2, 10),
         }
 
         cv = StratifiedGroupKFold(
@@ -127,7 +130,7 @@ class RandomForestModel(AbstractMLModel):
         random_state=self.random_state,
         n_jobs=self.tuning_n_jobs,
         refit=True,
-        verbose=2
+        verbose=2,
         )
 
         X_tune, Y_tune, group_tune = self.get_tuning_data(
@@ -141,12 +144,13 @@ class RandomForestModel(AbstractMLModel):
         print(f"Best params found: {best_params}\n")
 
         final_params = dict(best_params)
-        final_params["n_estimators"] = 550
+        #final_params["n_estimators"] = 550
 
 
         print("Retraining final model on full X_train...\n")
         final_model = RandomForestClassifier(
         **final_params,
+        max_features = 'log2',
         class_weight='balanced_subsample',
         criterion='entropy',
         bootstrap=True,

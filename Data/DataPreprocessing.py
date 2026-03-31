@@ -9,12 +9,10 @@ from sklearn.model_selection import train_test_split
 
 class DataPreprocessor:
 
-    def __init__(self, window_size = 6, prediction_horizon = 6):
+    def __init__(self, window_size = 12, prediction_horizon = 6):
         self.window_size = window_size
         self.prediction_horizon = prediction_horizon
 
-
-        #MAKE WINDOW BIGGER
         
 
 
@@ -169,14 +167,16 @@ class DataPreprocessor:
             for start in range(n - self.window_size + 1):
 
                 # Keep only pre-onset windows for true early prediction.
+                #In the dataset:
+                # SepsisLabel is 1 if t>=tsepsis−6 and 0 if t<tsepsis−6
+                #So then the actual irl onset is 6 hours afer first positive label
+                #That means the we will go 5 hours after first postive label
                 end = start + self.window_size - 1
-                if first_onset is not None and end >= first_onset:
+                if first_onset is not None and end >= first_onset + 5:
                     break
 
+                
                 window = features[start:start + self.window_size]
-
-                #derived = self.compute_features_for_window(window)
-                #aggregated = np.concatenate([aggregated, derived])
 
                 aggregated = self.compute_features_for_window(window)
 
@@ -184,12 +184,14 @@ class DataPreprocessor:
                 X.append(aggregated)
                 group_patient_ids.append(patient.patient_id)
 
-                for i in range (start + self.window_size, start + self.window_size + self.prediction_horizon):
+                ''' for i in range (start + self.window_size, start + self.window_size + self.prediction_horizon):
                     if i < n and labels[i] == 1:
                         Y.append(1)
                         break
                 else:   
-                    Y.append(0)        
+                    Y.append(0)'''
+                Y.append(labels[end])
+
 
 
     #        print(f"Processed patient {patient.patient_id}: Windows = {len(X)}\n")
