@@ -15,7 +15,17 @@ def main():
 
     loader = DataLoader(path)
     process = DataPreprocessor()
-    rf = RandomForestModel()
+    rf = RandomForestModel(n_estimators = 500, 
+        max_depth = 34,
+        class_weight = 'balanced_subsample',
+        min_samples_split = 5,
+        min_samples_leaf = 22,
+        bootstrap = True,
+        criterion = 'entropy',
+        max_features = 'log2',
+        random_state = 42
+        )
+
 
     precomputed_files = [
         "X_train.npy",
@@ -26,6 +36,7 @@ def main():
         "Y_test.npy",
         "group_patient_ids_train.npy"
     ]
+
 
     if all(os.path.exists(path) for path in precomputed_files):
         print("Loading precomputed data\n")
@@ -63,26 +74,30 @@ def main():
 
         X_train, Y_train, group_patient_ids_train = process.create_windows(train_patients, global_means)
 
+        np.save("X_train.npy", X_train)
+        np.save("Y_train.npy", Y_train)
+        np.save("group_patient_ids_train.npy", group_patient_ids_train)
+
         print("Created windows, X_train, Y_train with train patients")
 
         X_val, Y_val, group_patient_ids_val = process.create_windows(val_patients, global_means)
+
+        np.save("X_val.npy", X_val)
+        np.save("Y_val.npy", Y_val)
 
         print("Created windows, X_val, Y_val with validation patients")
 
         X_test, Y_test, group_patient_ids_test = process.create_windows(test_patients, global_means)
 
-        print("Created windows, X_test, Y_test with test patients")
-
-        np.save("X_train.npy", X_train)
-        np.save("Y_train.npy", Y_train)
-        np.save("X_val.npy", X_val)
-        np.save("Y_val.npy", Y_val)
         np.save("X_test.npy", X_test)
         np.save("Y_test.npy", Y_test)
-        np.save("group_patient_ids_train.npy", group_patient_ids_train)
+
+        print("Created windows, X_test, Y_test with test patients")
 
 
-    '''print("Train class distribution:")
+
+    '''
+    print("Train class distribution:")
     unique, counts = np.unique(Y_train, return_counts=True)
     print(dict(zip(unique, counts)))
 
@@ -91,6 +106,8 @@ def main():
     print(dict(zip(unique, counts)))
     '''
     
+    '''
+    #BAYESIAN OPTIMIZATION FOR HYPERPARAMETER TUNING
     start = time.time()
 
     best_rf, best_params, best_pr_auc_score, best_threshold = rf.hyperparameter_tuning(
@@ -109,28 +126,39 @@ def main():
     print(f"Best PR AUC Score from tuning: {best_pr_auc_score}\n")
     print(f"Best validation threshold (recall-constrained PR): {best_threshold}\n")
 
-    #rf.model = best_rf
-
-    start = time.time()
+    rf.model = best_rf
+    rf.threshold = best_threshold
+    '''
+    
     rf.train(X_train, Y_train)
-    probs_val = rf.predict_probabilities(X_val)[:, 1]
-    rf.threshold = rf.find_optimal_threshold(Y_val, probs_val)
-    
-    
     rf.evaluate(X_test, Y_test)
 
-    end = time.time()
-    print(f"Training and evaluation completed in {end - start:.2f} seconds.\n")
-
-
-    #print("Created windows, X_test, Y_test with test patients")
-
-    #print(f"X_train shape: {X_train.shape}")
-    #print(f"y_train shape: {y_train.shape}")
-    #print(f"X_train sample: {X_train[:3]}")
-    #print(f"y_train sample: {y_train[:3]}")
-
+    #end = time.time()
+    #print(f"RF tuning and evaluation completed in {end - start:.2f} seconds.\n")
 
 
 if __name__ == "__main__":
     main()
+
+
+'''
+#SCORE FROM THE CURRENT VERSION 
+The threshold is set to 0.045
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       1.00      0.55      0.71    162257
+           1       0.02      0.85      0.03      1537
+
+    accuracy                           0.55    163794
+   macro avg       0.51      0.70      0.37    163794
+weighted avg       0.99      0.55      0.70    163794
+
+Confusion Matrix:
+[[88759 73498]
+ [  234  1303]]
+ROC AUC Score:
+0.7736856137874143
+PR AUC Score:
+0.03650985356607993'''

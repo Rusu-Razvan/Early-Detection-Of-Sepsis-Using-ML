@@ -1,10 +1,17 @@
 import numpy as np
 import pandas as pd
-from .DataLoader import PatientRecord, FEATURE_COLUMNS, CLINICAL_FEATURES
+import os
+try:
+    from .DataLoader import DataLoader, PatientRecord, FEATURE_COLUMNS, CLINICAL_FEATURES
+except ImportError:
+    from DataLoader import DataLoader, PatientRecord, FEATURE_COLUMNS, CLINICAL_FEATURES
 from typing import List, Tuple, Dict, Optional
 from sklearn.model_selection import train_test_split
 
-
+IMPOSSIBLE_VALUES = {
+    "FiO2": (0.21, 1.0),  # FiO2 should be between room air and pure oxygen
+    "HCO3": (0.1, None),    # HCO3 should be positive
+}
 
 
 class DataPreprocessor:
@@ -50,37 +57,33 @@ class DataPreprocessor:
 
         return train_patients, val_patients, test_patients
 
+    
+    def clean_values_before_fill(self, df: pd.DataFrame) -> pd.DataFrame:
+        df = df.copy()
 
-    '''def split_patiens(
-        self,
-        patients: Dict[str, PatientRecord],
-        test_size: float = 0.2,
-        random_state: int = 42,
-    ) -> Tuple[List[PatientRecord], List[PatientRecord]]:
-        
-        patient_list = list(patients.values())
-        labels_per_patient = [patient.has_sepsis() for patient in patient_list]
-        train_patients, test_patients = train_test_split(
-            patient_list,
-            test_size=test_size,
-            random_state=random_state,
-            stratify=labels_per_patient,
-        )
-        return train_patients, test_patients
-    '''
+        for column, (min_val, max_val) in IMPOSSIBLE_VALUES.items():
+            if column in df.columns:
+                df[column] = pd.to_numeric(df[column], errors="coerce")
+                if min_val is not None:
+                    df.loc[df[column] < min_val, column] = np.nan
+                if max_val is not None:
+                    df.loc[df[column] > max_val, column] = np.nan
+
+        return df
 
 
 
     def compute_global_means(self, train_patients: List[PatientRecord]) -> pd.Series:
-        combined = pd.concat([patient.data for patient in train_patients], ignore_index=True)
+        cleaned_frames = [self.clean_values_before_fill(patient.data) for patient in train_patients]
+        combined = pd.concat(cleaned_frames, ignore_index=True)
         return combined[FEATURE_COLUMNS].mean()
 
 
 
-
     def fill_missing_values(self, df: pd.DataFrame, global_means: Optional[pd.Series] = None) -> pd.DataFrame:
-        
-        df = df.ffill()
+        df = self.clean_values_before_fill(df)
+       
+        df = df.ffill().bfill()
         
         if df["Gender"].mode().empty:
             df["Gender"] = df["Gender"].fillna(0)
@@ -99,16 +102,14 @@ class DataPreprocessor:
 
         df = df.copy()
 
-        eps = 1e-6
-
-        df["ShockIndex"] = df["HR"] / (df["SBP"] + eps)
-        df["RespRatio"] = df["Resp"] / (df["O2Sat"] + eps)
-        df["Metabolic"] = df["Lactate"] / (df["HCO3"] + eps)
-        df["Perfusion"] = df["MAP"] / (df["HR"] + eps)
-        df["OxygenRatio"] = df["SaO2"] / (df["FiO2"] + eps)
+        df["ShockIndex"] = df["HR"] / df["SBP"]
+        df["RespRatio"] = df["Resp"] / df["O2Sat"]
+        df["Metabolic"] = df["Lactate"] / df["HCO3"]
+        df["Perfusion"] = df["MAP"] / df["HR"]
+        df["OxygenRatio"] = df["SaO2"] / df["FiO2"]
 
         return df
-
+                                             
     
 
     def compute_features_for_window(self, window: np.ndarray) -> np.ndarray:
@@ -145,11 +146,14 @@ class DataPreprocessor:
         Y = []
         group_patient_ids = []
 
+        
+
         for patient in patients:
 
             # print(f"Processing patient {patient.patient_id} ")
 
             df = patient.data.copy()
+
             df = self.fill_missing_values(df, global_means)
 
             df = self.add_clinical_features(df)
@@ -168,9 +172,9 @@ class DataPreprocessor:
 
                 # Keep only pre-onset windows for true early prediction.
                 #In the dataset:
-                # SepsisLabel is 1 if t>=tsepsis−6 and 0 if t<tsepsis−6
-                #So then the actual irl onset is 6 hours afer first positive label
-                #That means the we will go 5 hours after first postive label
+                # "SepsisLabel is 1 if t>=tsepsis−6 and 0 if t<tsepsis−6"
+                #So then the actual irl onset is 6 hours afer first positive label in the dataset
+                #That means that we will go 5 hours after first postive label
                 end = start + self.window_size - 1
                 if first_onset is not None and end >= first_onset + 5:
                     break
@@ -183,20 +187,98 @@ class DataPreprocessor:
 
                 X.append(aggregated)
                 group_patient_ids.append(patient.patient_id)
-
-                ''' for i in range (start + self.window_size, start + self.window_size + self.prediction_horizon):
-                    if i < n and labels[i] == 1:
-                        Y.append(1)
-                        break
-                else:   
-                    Y.append(0)'''
+                
                 Y.append(labels[end])
 
 
 
     #        print(f"Processed patient {patient.patient_id}: Windows = {len(X)}\n")
 
-        return np.array(X), np.array(Y), np.array(group_patient_ids)
+        return (
+            np.array(X, dtype=np.float32),
+            np.array(Y, dtype=np.int8),
+            np.array(group_patient_ids),
+        )
 
-    
+
+'''
+
+#TEMPORARY CODE FOR DEBUGGING NAN AND INF VALUES IN CLINICAL FEATURE RATIOS.
+def main():
+
+    def print_problematic_clinical_ratios(
+        df: pd.DataFrame,
+        big_ratio_threshold: float = 1000.0,
+        max_rows: int = 10,
+    ) -> None:
+        ratio_specs = [
+            ("ShockIndex", "HR", "SBP"),
+            ("RespRatio", "Resp", "O2Sat"),
+            ("Metabolic", "Lactate", "HCO3"),
+            ("Perfusion", "MAP", "HR"),
+            ("OxygenRatio", "SaO2", "FiO2"),
+        ]
+
+        for feature_name, numerator_name, denominator_name in ratio_specs:
+            numerator = df[numerator_name]
+            denominator = df[denominator_name]
+            ratio = numerator / denominator
+
+            invalid_mask = ratio.isna() | np.isinf(ratio.to_numpy()) | (ratio.abs() > big_ratio_threshold)
+            if not invalid_mask.any():
+                continue
+
+            problematic = pd.DataFrame(
+                {
+                    "row_index": df.index,
+                    numerator_name: numerator,
+                    denominator_name: denominator,
+                    feature_name: ratio,
+                }
+            )[invalid_mask]
+
+            print(
+                f"[ClinicalFeatureDebug] {feature_name}: found {len(problematic)} problematic rows "
+                f"(NaN/Inf/abs>{big_ratio_threshold})."
+            )
+            print(problematic.head(max_rows).to_string(index=False))
+
+    data_dir = os.path.dirname(os.path.abspath(__file__))
+    dataset_path = os.path.join(data_dir, "Dataset.csv")
+
+    loader = DataLoader(dataset_path)
+    process = DataPreprocessor()
+
+    patients = loader.load_all_patients()
+    train_patients, val_patients, test_patients = process.split_patients_train_val_test(patients)
+
+    df = process.clean_values_before_fill(train_patients[0].data.copy())
+    global_means = process.compute_global_means(train_patients)
+
+    print(f"Computed global means for imputation:\n{global_means}\n")
+
+    # Temporary debug: inspect one patient before window creation.
+    if train_patients:
+        debug_patient = train_patients[0]
+        debug_df = process.fill_missing_values(debug_patient.data.copy(), global_means)
+        print(f"Running ratio debug for patient {debug_patient.patient_id}")
+        print_problematic_clinical_ratios(debug_df, big_ratio_threshold=1000.0)
+
+    X_train_2, Y_train_2, group_patient_ids_train = process.create_windows(train_patients, global_means)
+   
+    #I want to print the numerator and denominator of the clinical feature for entries that are NaN or a 
+    #really big number
+
+    # X_train_2 is a NumPy matrix of engineered windows, not a raw DataFrame.
+    # Keep ratio debug on patient DataFrames above.
+
+    for patient in train_patients:
+        patient_df = process.fill_missing_values(patient.data.copy(), global_means)
+        print_problematic_clinical_ratios(patient_df, big_ratio_threshold=1000.0)
+
+if __name__ == "__main__":
+    main()
+'''
+
+
     

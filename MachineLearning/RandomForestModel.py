@@ -11,17 +11,17 @@ class RandomForestModel(AbstractMLModel):
     def __init__(
         self,
         n_estimators = 500, 
-        max_depth = 31,
+        max_depth = 34,
         class_weight = 'balanced_subsample',
-        min_samples_split = 3,
-        min_samples_leaf = 15,
+        min_samples_split = 5,
+        min_samples_leaf = 22,
         bootstrap = True,
         criterion = 'entropy',
         max_features = 'log2',
         random_state = 42,
 
 
-        tuning_n_iter: int = 50,
+        tuning_n_iter: int = 10,
         tuning_cv_splits: int = 3,
         tuning_n_jobs: int = 1
     ):
@@ -50,9 +50,10 @@ class RandomForestModel(AbstractMLModel):
                                             criterion=self.criterion,
                                             max_features=self.max_features,
                                             verbose = 1)
+                                            #n_jobs=-1) #only used when not tuning 
         
         self.target_recall = 0.80
-        self.threshold = 0.048431
+        self.threshold = 0.045
         
     
 
@@ -101,7 +102,7 @@ class RandomForestModel(AbstractMLModel):
         print("Starting hyperparameter tuning for Random Forest...\n")
 
         param_space = {
-        'n_estimators': Integer(400, 600),
+        'n_estimators': Integer(300, 500),
         'max_depth': Integer(25, 40),
         'min_samples_leaf': Integer(10, 25),
         'min_samples_split': Integer(2, 10),
