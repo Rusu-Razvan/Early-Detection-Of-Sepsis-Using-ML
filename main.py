@@ -1,6 +1,7 @@
 from Data.DataLoader import DataLoader
 from Data.DataPreprocessing import DataPreprocessor
 from MachineLearning.RandomForestModel import RandomForestModel
+from MachineLearning.XGBoostModel import XgBoostModel
 import os
 import numpy as np
 import time
@@ -15,17 +16,25 @@ def main():
 
     loader = DataLoader(path)
     process = DataPreprocessor()
-    rf = RandomForestModel(n_estimators = 500, 
+    rf = RandomForestModel(n_estimators = 150, 
         max_depth = 34,
         class_weight = 'balanced_subsample',
-        min_samples_split = 5,
-        min_samples_leaf = 22,
+        min_samples_split = 3, #5
+        min_samples_leaf = 15, #22
         bootstrap = True,
         criterion = 'entropy',
         max_features = 'log2',
         random_state = 42
         )
 
+    xgb = XgBoostModel(
+        random_state=42, 
+        n_estimators=250, 
+        max_depth=20, 
+        learning_rate=0.1, 
+        subsample=1.0, 
+        colsample_bytree=1.0
+    )
 
     precomputed_files = [
         "X_train.npy",
@@ -34,7 +43,9 @@ def main():
         "Y_val.npy",
         "X_test.npy",
         "Y_test.npy",
-        "group_patient_ids_train.npy"
+        "group_patient_ids_train.npy",
+        "group_patient_ids_val.npy",
+        "group_patient_ids_test.npy"
     ]
 
 
@@ -47,6 +58,8 @@ def main():
         X_test = np.load("X_test.npy").astype(np.float32, copy=False)
         Y_test = np.load("Y_test.npy")
         group_patient_ids_train = np.load("group_patient_ids_train.npy")
+        group_patient_ids_val = np.load("group_patient_ids_val.npy")
+        group_patient_ids_test = np.load("group_patient_ids_test.npy")
 
         print("Loaded precomputed data\n")
 
@@ -84,6 +97,7 @@ def main():
 
         np.save("X_val.npy", X_val)
         np.save("Y_val.npy", Y_val)
+        np.save("group_patient_ids_val.npy", group_patient_ids_val)
 
         print("Created windows, X_val, Y_val with validation patients")
 
@@ -91,6 +105,7 @@ def main():
 
         np.save("X_test.npy", X_test)
         np.save("Y_test.npy", Y_test)
+        np.save("group_patient_ids_test.npy", group_patient_ids_test)
 
         print("Created windows, X_test, Y_test with test patients")
 
@@ -106,11 +121,12 @@ def main():
     print(dict(zip(unique, counts)))
     '''
     
+    
     '''
     #BAYESIAN OPTIMIZATION FOR HYPERPARAMETER TUNING
     start = time.time()
 
-    best_rf, best_params, best_pr_auc_score, best_threshold = rf.hyperparameter_tuning(
+    best_rf, best_params, best_pr_auc_score = rf.hyperparameter_tuning(
         X_train,
         Y_train,
         group_patient_ids_train,
@@ -124,14 +140,17 @@ def main():
 
     print(f"Best hyperparameters: \n{best_params}\n")
     print(f"Best PR AUC Score from tuning: {best_pr_auc_score}\n")
-    print(f"Best validation threshold (recall-constrained PR): {best_threshold}\n")
 
     rf.model = best_rf
-    rf.threshold = best_threshold
     '''
-    
+
+
     rf.train(X_train, Y_train)
+    rf.threshold = rf.find_optimal_threshold(rf.model, X_val, Y_val, target_recall=0.80)
     rf.evaluate(X_test, Y_test)
+    
+    #xgb.train(X_train, Y_train)
+    #xgb.evaluate(X_test, Y_test)
 
     #end = time.time()
     #print(f"RF tuning and evaluation completed in {end - start:.2f} seconds.\n")
@@ -143,22 +162,41 @@ if __name__ == "__main__":
 
 '''
 #SCORE FROM THE CURRENT VERSION 
-The threshold is set to 0.045
+
+Loading precomputed data
+
+Loaded precomputed data
+
+[Parallel(n_jobs=-1)]: Using backend ThreadingBackend with 12 concurrent workers.
+[Parallel(n_jobs=-1)]: Done  26 tasks      | elapsed:   14.9s
+[Parallel(n_jobs=-1)]: Done 150 out of 150 | elapsed:  1.1min finished
+[Parallel(n_jobs=12)]: Using backend ThreadingBackend with 12 concurrent workers.
+[Parallel(n_jobs=12)]: Done  26 tasks      | elapsed:    0.1s
+[Parallel(n_jobs=12)]: Done 150 out of 150 | elapsed:    0.7s finished
+Validation AUROC: 0.7563
+Validation AUPRC: 0.0275
+Validation Recall: 0.7994
+Validation Brier:  0.0100
+Optimal threshold found at recall >= 0.8: 0.03184143016078347 with precision 0.01536220924533322 and recall 0.8001458789204959
+[Parallel(n_jobs=12)]: Using backend ThreadingBackend with 12 concurrent workers.
+[Parallel(n_jobs=12)]: Done  26 tasks      | elapsed:    0.1s
+[Parallel(n_jobs=12)]: Done 150 out of 150 | elapsed:    0.7s finished
+The threshold is set to 0.03184143016078347
 
 Classification Report:
               precision    recall  f1-score   support
 
-           0       1.00      0.55      0.71    162257
-           1       0.02      0.85      0.03      1537
+           0       1.00      0.57      0.73    160901
+           1       0.01      0.77      0.03      1356
 
-    accuracy                           0.55    163794
-   macro avg       0.51      0.70      0.37    163794
-weighted avg       0.99      0.55      0.70    163794
+    accuracy                           0.58    162257
+   macro avg       0.51      0.67      0.38    162257
+weighted avg       0.99      0.58      0.72    162257
 
 Confusion Matrix:
-[[88759 73498]
- [  234  1303]]
+[[92395 68506]
+ [  317  1039]]
 ROC AUC Score:
-0.7736856137874143
+0.735685872378807
 PR AUC Score:
-0.03650985356607993'''
+0.027510858654263975'''

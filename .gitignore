@@ -13,3 +13,5 @@ Y_test.npy
 X_val.npy
 Y_val.npy
 group_patient_ids_train.npy
+group_patient_ids_test.npy
+group_patient_ids_val.npy

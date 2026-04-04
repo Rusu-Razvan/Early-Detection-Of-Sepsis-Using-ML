@@ -83,7 +83,7 @@ class DataPreprocessor:
     def fill_missing_values(self, df: pd.DataFrame, global_means: Optional[pd.Series] = None) -> pd.DataFrame:
         df = self.clean_values_before_fill(df)
        
-        df = df.ffill().bfill()
+        df = df.ffill()
         
         if df["Gender"].mode().empty:
             df["Gender"] = df["Gender"].fillna(0)
@@ -175,8 +175,14 @@ class DataPreprocessor:
                 # "SepsisLabel is 1 if t>=tsepsis−6 and 0 if t<tsepsis−6"
                 #So then the actual irl onset is 6 hours afer first positive label in the dataset
                 #That means that we will go 5 hours after first postive label
+
+
+
+                #In order to detect sepsis 6 hours before actual irl onset,
+                #we stop windows at the first positive label in the dataset, 
+                # which is 6 hours before actual irl onset. 
                 end = start + self.window_size - 1
-                if first_onset is not None and end >= first_onset + 5:
+                if first_onset is not None and end >= first_onset:
                     break
 
                 
@@ -188,7 +194,17 @@ class DataPreprocessor:
                 X.append(aggregated)
                 group_patient_ids.append(patient.patient_id)
                 
-                Y.append(labels[end])
+
+                # For the label of the window, we check if there is any positive label
+                #  in the prediction horizon(=6) after the end of the window.
+                for label in labels[end:end + self.prediction_horizon]:
+                    if label == 1:
+                        Y.append(1)
+                        break
+                else:
+                    Y.append(0)
+
+                #Y.append(labels[end])
 
 
 
