@@ -145,7 +145,18 @@ def main():
     '''
 
 
-    rf.train(X_train, Y_train)
+    counts = np.bincount(Y_train)
+    w_class = np.where(Y_train == 1, counts[0] / counts[1], 1.0)
+
+    # optional: patient balancing -> a doua rulare 
+    g_train = group_patient_ids_train
+    n_per_patient = {pid: np.sum(g_train == pid) for pid in np.unique(g_train)}
+    w_patient = np.array([1.0 / n_per_patient[pid] for pid in g_train])
+
+    w = w_class * w_patient  # sau w_class pt prima rulare
+    rf.model.fit(X_train, Y_train, sample_weight=w)
+
+    #rf.train(X_train, Y_train)
     rf.threshold = rf.find_optimal_threshold(rf.model, X_val, Y_val, target_recall=0.80)
     rf.evaluate(X_test, Y_test, group_patient_ids_test)
     
@@ -161,53 +172,97 @@ if __name__ == "__main__":
 
 
 '''
-#SCORE FROM THE CURRENT VERSION 
-Validation AUROC: 0.7854
-Validation AUPRC: 0.0315
-Validation Recall: 0.7994
-Validation Brier:  0.0110
-Optimal threshold found at recall >= 0.8: 0.05016650793993586 with precision 0.01759084057599179 and recall 0.8001458789204959
-[Parallel(n_jobs=12)]: Using backend ThreadingBackend with 12 concurrent workers.
-[Parallel(n_jobs=12)]: Done  26 tasks      | elapsed:    0.1s
-[Parallel(n_jobs=12)]: Done 176 tasks      | elapsed:    0.9s
-[Parallel(n_jobs=12)]: Done 426 tasks      | elapsed:    2.0s
-[Parallel(n_jobs=12)]: Done 500 out of 500 | elapsed:    2.3s finished
-The threshold is set to 0.05016650793993586
+#SCORE FROM THE CURRENT VERSION
+The threshold is set to 0.15106386259643173
 
 Classification Report:
               precision    recall  f1-score   support
 
-           0       1.00      0.63      0.77    160901
-           1       0.02      0.75      0.03      1356
+           0       1.00      0.44      0.61    160901
+           1       0.01      0.76      0.02      1356
 
-    accuracy                           0.63    162257
-   macro avg       0.51      0.69      0.40    162257
-weighted avg       0.99      0.63      0.77    162257
+    accuracy                           0.44    162257
+   macro avg       0.50      0.60      0.32    162257
+weighted avg       0.99      0.44      0.60    162257
 
 Confusion Matrix:
-[[101253  59648]
- [   337   1019]]
+[[70717 90184]
+ [  322  1034]]
 ROC AUC Score:
-0.7542063439071414
+0.662896651633879
 PR AUC Score:
-0.03000394370265276
+0.018148517371958515
 
 Patient-level evaluation:
 Patients evaluated: 5829
 Patient-level Classification Report:
               precision    recall  f1-score   support
 
-           0       0.99      0.49      0.66      5542
-           1       0.08      0.87      0.15       287
+           0       0.97      0.18      0.30      5542
+           1       0.05      0.89      0.10       287
 
-    accuracy                           0.51      5829
-   macro avg       0.53      0.68      0.40      5829
-weighted avg       0.94      0.51      0.63      5829
+    accuracy                           0.21      5829
+   macro avg       0.51      0.53      0.20      5829
+weighted avg       0.92      0.21      0.29      5829
 
 Patient-level Confusion Matrix:
-[[2740 2802]
- [  36  251]]
+[[ 983 4559]
+ [  33  254]]
 Patient-level ROC AUC Score:
-0.784976178111526
+0.6406673398073879
 Patient-level PR AUC Score:
-0.2191359287429779'''
+0.11358030949735501
+
+
+
+A DOUA RULARE CU CLAS WEIGHTS SI PATIENT BALANCING
+Validation AUROC: 0.6763
+Validation AUPRC: 0.0167
+Validation Recall: 0.7994
+Validation Brier:  0.0295
+Optimal threshold found at recall >= 0.8: 0.09543943788199356 with precision 0.012141805664700219 and recall 0.8001458789204959
+[Parallel(n_jobs=12)]: Using backend ThreadingBackend with 12 concurrent workers.
+[Parallel(n_jobs=12)]: Done  26 tasks      | elapsed:    0.1s
+[Parallel(n_jobs=12)]: Done 176 tasks      | elapsed:    0.9s
+[Parallel(n_jobs=12)]: Done 426 tasks      | elapsed:    2.3s
+[Parallel(n_jobs=12)]: Done 500 out of 500 | elapsed:    2.7s finished
+The threshold is set to 0.09543943788199356
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       1.00      0.45      0.62    160901
+           1       0.01      0.76      0.02      1356
+
+    accuracy                           0.45    162257
+   macro avg       0.50      0.60      0.32    162257
+weighted avg       0.99      0.45      0.61    162257
+
+Confusion Matrix:
+[[71908 88993]
+ [  326  1030]]
+ROC AUC Score:
+0.6514777615044954
+PR AUC Score:
+0.01622496061441585
+
+Patient-level evaluation:
+Patients evaluated: 5829
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.97      0.16      0.27      5542
+           1       0.05      0.90      0.10       287
+
+    accuracy                           0.19      5829
+   macro avg       0.51      0.53      0.18      5829
+weighted avg       0.92      0.19      0.26      5829
+
+Patient-level Confusion Matrix:
+[[ 866 4676]
+ [  30  257]]
+Patient-level ROC AUC Score:
+0.6322218547751286
+Patient-level PR AUC Score:
+0.11244666913398621
+'''
