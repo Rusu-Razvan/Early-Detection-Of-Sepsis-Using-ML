@@ -68,11 +68,26 @@ class RandomForestModel(AbstractMLModel):
     def predict_probabilities(self, X: np.ndarray) -> np.ndarray:
         return self.model.predict_proba(X)
 
+    def _has_consecutive_windows(self, probs: np.ndarray, threshold: float, consecutive_windows: int) -> int:
+        if consecutive_windows <= 1:
+            return int(np.any(probs > threshold))
+
+        run = 0
+        for p in probs:
+            if p > threshold:
+                run += 1
+                if run >= consecutive_windows:
+                    return 1
+            else:
+                run = 0
+        return 0
+
     def evaluate(
         self,
         X_test: np.ndarray,
         Y_test: np.ndarray,
         group_patient_ids_test: Optional[np.ndarray] = None,
+        consecutive_windows: int = 1,
     ):
         
         threshold = self.threshold
@@ -98,9 +113,10 @@ class RandomForestModel(AbstractMLModel):
             for patient_id in patient_ids:
                 mask = group_patient_ids_test == patient_id
                 y_true_patient.append(int(np.any(Y_test[mask] == 1)))
-                patient_score = float(np.max(probs[mask]))
+                patient_probs = probs[mask]
+                patient_score = float(np.max(patient_probs))
                 y_score_patient.append(patient_score)
-                y_pred_patient.append(int(patient_score > threshold))
+                y_pred_patient.append(self._has_consecutive_windows(patient_probs, threshold, consecutive_windows))
 
             y_true_patient = np.array(y_true_patient, dtype=np.int8)
             y_score_patient = np.array(y_score_patient, dtype=np.float32)
@@ -108,6 +124,7 @@ class RandomForestModel(AbstractMLModel):
 
             print("\nPatient-level evaluation:")
             print(f"Patients evaluated: {len(patient_ids)}")
+            print(f"Patient alert rule: {consecutive_windows} consecutive windows")
             print("Patient-level Classification Report:")
             print(classification_report(y_true_patient, y_pred_patient))
             print("Patient-level Confusion Matrix:")
