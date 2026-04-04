@@ -72,36 +72,12 @@ class RandomForestModel(AbstractMLModel):
         self,
         X_test: np.ndarray,
         Y_test: np.ndarray,
+        group_patient_ids_test: Optional[np.ndarray] = None,
     ):
         
         threshold = self.threshold
         probs = self.predict_probabilities(X_test)[:, 1]
         y_pred = (probs > threshold).astype(int)
-
-        '''
-        labels = Y_test.astype(int)
-
-        auroc, auprc = compute_auc(labels, probs)
-        accuracy, f_measure = compute_accuracy_f_measure(labels, y_pred)
-        utility, normalized_utility = self._compute_cohort_utility(labels, y_pred, group_patient_ids_test)
-
-        threshold = self.threshold
-        probs = self.predict_probabilities(X_test)[:, 1]
-        y_pred = (probs > threshold).astype(int)
-
-        print(f"The threshold is set to {threshold}\n")
-        print("Classification Report:")
-        print(classification_report(Y_test, y_pred))
-        print("Confusion Matrix:")
-        print(confusion_matrix(Y_test, y_pred))
-        print(f"AUROC: {auroc:.6f}")
-        print(f"AUPRC: {auprc:.6f}")
-        print(f"Accuracy: {accuracy:.6f}")
-        print(f"F-measure: {f_measure:.6f}")
-        print(f"Utility: {utility:.6f}")
-        if normalized_utility is not None:
-            print(f"Normalized Utility: {normalized_utility:.6f}")
-        '''
 
         print(f"The threshold is set to {threshold}\n")
         print("Classification Report:")
@@ -112,3 +88,36 @@ class RandomForestModel(AbstractMLModel):
         print(roc_auc_score(Y_test, probs))
         print("PR AUC Score:")
         print(average_precision_score(Y_test, probs))
+
+        if group_patient_ids_test is not None:
+            patient_ids = np.unique(group_patient_ids_test)
+            y_true_patient = []
+            y_score_patient = []
+            y_pred_patient = []
+
+            for patient_id in patient_ids:
+                mask = group_patient_ids_test == patient_id
+                y_true_patient.append(int(np.any(Y_test[mask] == 1)))
+                patient_score = float(np.max(probs[mask]))
+                y_score_patient.append(patient_score)
+                y_pred_patient.append(int(patient_score > threshold))
+
+            y_true_patient = np.array(y_true_patient, dtype=np.int8)
+            y_score_patient = np.array(y_score_patient, dtype=np.float32)
+            y_pred_patient = np.array(y_pred_patient, dtype=np.int8)
+
+            print("\nPatient-level evaluation:")
+            print(f"Patients evaluated: {len(patient_ids)}")
+            print("Patient-level Classification Report:")
+            print(classification_report(y_true_patient, y_pred_patient))
+            print("Patient-level Confusion Matrix:")
+            print(confusion_matrix(y_true_patient, y_pred_patient))
+
+            if np.unique(y_true_patient).size < 2:
+                print("Patient-level ROC AUC Score: n/a (single class)")
+            else:
+                print("Patient-level ROC AUC Score:")
+                print(roc_auc_score(y_true_patient, y_score_patient))
+
+            print("Patient-level PR AUC Score:")
+            print(average_precision_score(y_true_patient, y_score_patient))

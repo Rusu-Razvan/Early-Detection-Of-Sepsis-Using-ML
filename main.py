@@ -147,7 +147,7 @@ def main():
 
     rf.train(X_train, Y_train)
     rf.threshold = rf.find_optimal_threshold(rf.model, X_val, Y_val, target_recall=0.80)
-    rf.evaluate(X_test, Y_test)
+    rf.evaluate(X_test, Y_test, group_patient_ids_test)
     
     #xgb.train(X_train, Y_train)
     #xgb.evaluate(X_test, Y_test)
@@ -162,6 +162,16 @@ if __name__ == "__main__":
 
 '''
 #SCORE FROM THE CURRENT VERSION 
+Validation AUROC: 0.7854
+Validation AUPRC: 0.0315
+Validation Recall: 0.7994
+Validation Brier:  0.0110
+Optimal threshold found at recall >= 0.8: 0.05016650793993586 with precision 0.01759084057599179 and recall 0.8001458789204959
+[Parallel(n_jobs=12)]: Using backend ThreadingBackend with 12 concurrent workers.
+[Parallel(n_jobs=12)]: Done  26 tasks      | elapsed:    0.1s
+[Parallel(n_jobs=12)]: Done 176 tasks      | elapsed:    0.9s
+[Parallel(n_jobs=12)]: Done 426 tasks      | elapsed:    2.0s
+[Parallel(n_jobs=12)]: Done 500 out of 500 | elapsed:    2.3s finished
 The threshold is set to 0.05016650793993586
 
 Classification Report:
@@ -180,4 +190,24 @@ Confusion Matrix:
 ROC AUC Score:
 0.7542063439071414
 PR AUC Score:
-0.03000394370265276'''
+0.03000394370265276
+
+Patient-level evaluation:
+Patients evaluated: 5829
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      0.49      0.66      5542
+           1       0.08      0.87      0.15       287
+
+    accuracy                           0.51      5829
+   macro avg       0.53      0.68      0.40      5829
+weighted avg       0.94      0.51      0.63      5829
+
+Patient-level Confusion Matrix:
+[[2740 2802]
+ [  36  251]]
+Patient-level ROC AUC Score:
+0.784976178111526
+Patient-level PR AUC Score:
+0.2191359287429779'''
