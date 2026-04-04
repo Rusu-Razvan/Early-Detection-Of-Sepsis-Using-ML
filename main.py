@@ -16,11 +16,11 @@ def main():
 
     loader = DataLoader(path)
     process = DataPreprocessor()
-    rf = RandomForestModel(n_estimators = 150, 
+    rf = RandomForestModel(n_estimators = 500, 
         max_depth = 34,
         class_weight = 'balanced_subsample',
-        min_samples_split = 3, #5
-        min_samples_leaf = 15, #22
+        min_samples_split = 5, #5
+        min_samples_leaf = 22, #22
         bootstrap = True,
         criterion = 'entropy',
         max_features = 'log2',
@@ -162,41 +162,22 @@ if __name__ == "__main__":
 
 '''
 #SCORE FROM THE CURRENT VERSION 
-
-Loading precomputed data
-
-Loaded precomputed data
-
-[Parallel(n_jobs=-1)]: Using backend ThreadingBackend with 12 concurrent workers.
-[Parallel(n_jobs=-1)]: Done  26 tasks      | elapsed:   14.9s
-[Parallel(n_jobs=-1)]: Done 150 out of 150 | elapsed:  1.1min finished
-[Parallel(n_jobs=12)]: Using backend ThreadingBackend with 12 concurrent workers.
-[Parallel(n_jobs=12)]: Done  26 tasks      | elapsed:    0.1s
-[Parallel(n_jobs=12)]: Done 150 out of 150 | elapsed:    0.7s finished
-Validation AUROC: 0.7563
-Validation AUPRC: 0.0275
-Validation Recall: 0.7994
-Validation Brier:  0.0100
-Optimal threshold found at recall >= 0.8: 0.03184143016078347 with precision 0.01536220924533322 and recall 0.8001458789204959
-[Parallel(n_jobs=12)]: Using backend ThreadingBackend with 12 concurrent workers.
-[Parallel(n_jobs=12)]: Done  26 tasks      | elapsed:    0.1s
-[Parallel(n_jobs=12)]: Done 150 out of 150 | elapsed:    0.7s finished
-The threshold is set to 0.03184143016078347
+The threshold is set to 0.05016650793993586
 
 Classification Report:
               precision    recall  f1-score   support
 
-           0       1.00      0.57      0.73    160901
-           1       0.01      0.77      0.03      1356
+           0       1.00      0.63      0.77    160901
+           1       0.02      0.75      0.03      1356
 
-    accuracy                           0.58    162257
-   macro avg       0.51      0.67      0.38    162257
-weighted avg       0.99      0.58      0.72    162257
+    accuracy                           0.63    162257
+   macro avg       0.51      0.69      0.40    162257
+weighted avg       0.99      0.63      0.77    162257
 
 Confusion Matrix:
-[[92395 68506]
- [  317  1039]]
+[[101253  59648]
+ [   337   1019]]
 ROC AUC Score:
-0.735685872378807
+0.7542063439071414
 PR AUC Score:
-0.027510858654263975'''
+0.03000394370265276'''
