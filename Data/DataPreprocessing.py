@@ -16,7 +16,7 @@ IMPOSSIBLE_VALUES = {
 
 class DataPreprocessor:
 
-    def __init__(self, window_size = 12, prediction_horizon = 6):
+    def __init__(self, window_size = 12, prediction_horizon = 12):
         self.window_size = window_size
         self.prediction_horizon = prediction_horizon
 

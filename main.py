@@ -146,9 +146,22 @@ def main():
     rf.model.fit(X_train, Y_train)
 
     #rf.train(X_train, Y_train)
-    rf.threshold = rf.find_optimal_threshold(rf.model, X_val, Y_val, target_recall=0.80)
-    rf.evaluate(X_test, Y_test, group_patient_ids_test, consecutive_windows=2)
+    rf.threshold = rf.find_optimal_threshold(
+        rf.model,
+        X_val,
+        Y_val,
+        target_recall=0.80
+    )
+    rf.evaluate(
+        X_test,
+        Y_test,
+        group_patient_ids_test,
+        consecutive_windows=2,
+    )
 
+    #PACIENT LEVEL AUROC = 0.7975
+    #RECALL FOR CLASS 0 AND 1 DEPEND ON THE THRESHOLD(target_recall) AND NUMBER OF CONSECUTIVE WINDOWS
+    # THE LOWER THE target_recall, the higher the recall for class 1, but also the higher the false positives 
     
     #xgb.train(X_train, Y_train)
     #xgb.evaluate(X_test, Y_test)
@@ -162,36 +175,36 @@ if __name__ == "__main__":
 
 
 '''
-#SCORE FROM THE CURRENT VERSION
-Validation AUROC: 0.7854
-Validation AUPRC: 0.0315
-Validation Recall: 0.7994
-Validation Brier:  0.0110
-Optimal threshold found at recall >= 0.8: 0.05016650793993586 with precision 0.01759084057599179 and recall 0.8001458789204959
+#SCORE FROM THE CURRENT VERSION - prediction_horizon = 12 (it was 6 before)
+Validation AUROC: 0.7901
+Validation AUPRC: 0.0644
+Validation Recall: 0.7997
+Validation Brier:  0.0212
+Optimal threshold found at recall >= 0.8: 0.07510316501571081 with precision 0.03751980529556852 and recall 0.8000696621386276
 [Parallel(n_jobs=12)]: Using backend ThreadingBackend with 12 concurrent workers.
-[Parallel(n_jobs=12)]: Done  26 tasks      | elapsed:    0.1s
-[Parallel(n_jobs=12)]: Done 176 tasks      | elapsed:    0.9s
-[Parallel(n_jobs=12)]: Done 426 tasks      | elapsed:    2.1s
-[Parallel(n_jobs=12)]: Done 500 out of 500 | elapsed:    2.4s finished
-The threshold is set to 0.05016650793993586
+[Parallel(n_jobs=12)]: Done  17 tasks      | elapsed:    0.1s
+[Parallel(n_jobs=12)]: Done 138 tasks      | elapsed:    0.7s
+[Parallel(n_jobs=12)]: Done 341 tasks      | elapsed:    1.7s
+[Parallel(n_jobs=12)]: Done 500 out of 500 | elapsed:    2.5s finished
+The threshold is set to 0.07510316501571081
 
 Classification Report:
               precision    recall  f1-score   support
 
-           0       1.00      0.63      0.77    160901
-           1       0.02      0.75      0.03      1356
+           0       0.99      0.64      0.78    159426
+           1       0.04      0.75      0.07      2831
 
-    accuracy                           0.63    162257
-   macro avg       0.51      0.69      0.40    162257
-weighted avg       0.99      0.63      0.77    162257
+    accuracy                           0.64    162257
+   macro avg       0.51      0.70      0.42    162257
+weighted avg       0.98      0.64      0.77    162257
 
 Confusion Matrix:
-[[101253  59648]
- [   337   1019]]
+[[101932  57494]
+ [   697   2134]]
 ROC AUC Score:
-0.7542063439071414
+0.7676241137830111
 PR AUC Score:
-0.03000394370265276
+0.06324381836834266
 
 Patient-level evaluation:
 Patients evaluated: 5829
@@ -199,18 +212,18 @@ Patient alert rule: 2 consecutive windows
 Patient-level Classification Report:
               precision    recall  f1-score   support
 
-           0       0.98      0.56      0.71      5542
-           1       0.09      0.81      0.16       287
+           0       0.98      0.60      0.74      5542
+           1       0.09      0.81      0.17       287
 
-    accuracy                           0.57      5829
-   macro avg       0.54      0.69      0.44      5829
-weighted avg       0.94      0.57      0.69      5829
+    accuracy                           0.61      5829
+   macro avg       0.54      0.71      0.46      5829
+weighted avg       0.94      0.61      0.72      5829
 
 Patient-level Confusion Matrix:
-[[3107 2435]
+[[3317 2225]
  [  54  233]]
 Patient-level ROC AUC Score:
-0.784976178111526
+0.7975409825758824
 Patient-level PR AUC Score:
-0.2191359287429779
+0.2324550043280374
 '''
