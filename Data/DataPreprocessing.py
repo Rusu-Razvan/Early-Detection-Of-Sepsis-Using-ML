@@ -59,6 +59,8 @@ class DataPreprocessor:
 
     
     def clean_values_before_fill(self, df: pd.DataFrame) -> pd.DataFrame:
+        #some values in the dataset are impossible, 
+        # for example FiO2 values below 0.21 or above 1.0, or HCO3 values below 0.1.
         df = df.copy()
 
         for column, (min_val, max_val) in IMPOSSIBLE_VALUES.items():
@@ -137,6 +139,22 @@ class DataPreprocessor:
             slope, mean_diff
         ])
 
+    def get_engineered_feature_names(self) -> List[str]:
+        base_features = FEATURE_COLUMNS + CLINICAL_FEATURES
+        aggregations = [
+            "mean",
+            "std",
+            "min",
+            "max",
+            "last",
+            "delta",
+            "range",
+            "last_vs_mean",
+            "slope",
+            "mean_diff",
+        ]
+        return [f"{feature}_{agg}" for agg in aggregations for feature in base_features]
+
 
     def create_windows(self, patients: List[PatientRecord], global_means: Optional[pd.Series] = None) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
 
@@ -173,11 +191,6 @@ class DataPreprocessor:
                 # Keep only pre-onset windows for true early prediction.
                 #In the dataset:
                 # "SepsisLabel is 1 if t>=tsepsis−6 and 0 if t<tsepsis−6"
-                #So then the actual irl onset is 6 hours afer first positive label in the dataset
-                #That means that we will go 5 hours after first postive label
-
-
-
                 #In order to detect sepsis 6 hours before actual irl onset,
                 #we stop windows at the first positive label in the dataset, 
                 # which is 6 hours before actual irl onset. 
@@ -196,7 +209,7 @@ class DataPreprocessor:
                 
 
                 # For the label of the window, we check if there is any positive label
-                #  in the prediction horizon(=6) after the end of the window.
+                #  in the prediction horizon after the end of the window.
                 for label in labels[end:end + self.prediction_horizon]:
                     if label == 1:
                         Y.append(1)

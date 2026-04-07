@@ -1,10 +1,41 @@
 from abc import ABC, abstractmethod
+from typing import Optional
 import numpy as np
-from sklearn.metrics import average_precision_score, brier_score_loss, precision_recall_curve, recall_score, roc_auc_score
+from sklearn.metrics import average_precision_score, brier_score_loss, classification_report, confusion_matrix, precision_recall_curve, recall_score, roc_auc_score
 from sklearn.model_selection import StratifiedGroupKFold, train_test_split
 from skopt import BayesSearchCV
+from sklearn.feature_selection import SelectFromModel
+from sklearn.base import clone
+from sympy import rf 
 
 class AbstractMLModel(ABC):
+    
+    def build_patient_level_arrays(self, X, Y, group_patient_ids, consecutive_windows):
+        patient_ids = np.unique(group_patient_ids)
+        y_true_patient = []
+        y_score_patient = []
+        y_pred_patient = []
+
+        probs = self.predict_probabilities(X)[:, 1]
+
+        for patient_id in patient_ids:
+            mask = group_patient_ids == patient_id
+            y_true_patient.append(int(np.any(Y[mask] == 1)))
+            patient_probs = probs[mask]
+            if patient_probs.size < consecutive_windows:
+                patient_score = float(np.max(patient_probs))
+            else:
+                windows = np.lib.stride_tricks.sliding_window_view(patient_probs, consecutive_windows)
+                patient_score = float(np.max(np.min(windows, axis=1)))
+            y_score_patient.append(patient_score)
+            y_pred_patient.append(self._has_consecutive_windows(patient_probs, self.threshold, consecutive_windows))
+
+        y_true_patient = np.array(y_true_patient, dtype=np.int8)
+        y_score_patient = np.array(y_score_patient, dtype=np.float32)
+        y_pred_patient = np.array(y_pred_patient, dtype=np.int8)
+
+        return y_true_patient, y_score_patient, y_pred_patient
+
     def hyperparameter_tuning(self, MLModel, X_train, Y_train, group_patient_ids_train, param_space, sample_fraction = 0.2, tuning_cv_splits = 3, tuning_n_iter = 15, tuning_n_jobs = 1, random_state = 42):
     
         print("Starting hyperparameter tuning...\n")
@@ -54,8 +85,7 @@ class AbstractMLModel(ABC):
 
 
 
-
-    def find_optimal_threshold(self, final_model, X_val: np.ndarray, Y_val: np.ndarray,target_recall = 0.80) -> float:
+    def find_optimal_threshold_window_level(self, final_model, X_val: np.ndarray, Y_val: np.ndarray,target_recall = 0.80) -> float:
 
         # Threshold calibration pe val set cu modelul final
         if hasattr(final_model, "predict_proba") and hasattr(final_model, "classes_"):
@@ -100,20 +130,140 @@ class AbstractMLModel(ABC):
         
         return optimal_threshold
     
-    @abstractmethod
-    def train(self, X_train: np.ndarray, Y_train: np.ndarray):
-        pass
+
+
+    def find_optimal_threshold_patient_level(self, X_val, Y_val, group_patient_ids_val, consecutive_windows: int, target_recall=0.8):
+            
+            y_true_patient, y_score_patient, y_pred_patient = self.build_patient_level_arrays(X_val, Y_val, group_patient_ids_val, consecutive_windows)
+
+            precision, recall, thresholds = precision_recall_curve(y_true_patient, y_score_patient)
+
+            precision = precision[:-1]
+            recall = recall[:-1]
+
+            target_idx = np.where(recall >= target_recall)[0]
+
+            if target_idx.size == 0:
+                print(f"No threshold found that achieves the target recall of {target_recall}. Defaulting to  threshold with highest recall.")
+                return thresholds[np.argmax(recall)]
+        
+
+            optimal_idx = max(target_idx, key = lambda i : (precision[i], recall[i], -thresholds[i]))
+            optimal_threshold = thresholds[optimal_idx]
+
+            print(f"Optimal threshold for patient-level evaluation found at recall >= {target_recall}: {optimal_threshold} with precision {precision[optimal_idx]} and recall {recall[optimal_idx]}")
+        
+            return optimal_threshold
+         
+
+    def get_feature_importance(self, feature_names: list) -> dict:
+        importances = self.model.feature_importances_
+        feature_importance_dict = {feature_names[i]: importances[i] for i in range(len(feature_names))}
+        return feature_importance_dict
+
+    
+    def feature_selection(self, X: np.ndarray, Y: np.ndarray, threshold: float = 'median', feature_names: list = None) -> np.ndarray:
+        selector = SelectFromModel(self.model, prefit=True, threshold=threshold)
+        selected_mask = selector.get_support()
+        selected_feature_names = np.array(feature_names)[selected_mask]
+        removed_feature_names = np.array(feature_names)[~selected_mask]
+
+        return selector, selected_feature_names, removed_feature_names
+
+    
+    def write_feature_scores_to_file(self, feature_names: list, filename: str = "feature_importance_scores.txt"):
+        importances = self.model.feature_importances_
+
+        ranked_indices = np.argsort(importances)[::-1]
+
+        with open(filename, "w", encoding="utf-8") as score_file:
+            score_file.write("rank,feature,importance\n")
+            for rank, idx in enumerate(ranked_indices, start=1):
+                score_file.write(f"{rank},{feature_names[idx]},{importances[idx]:.10f}\n")
+
+    def write_feature_selection_report_to_file(self, feature_names,selected_feature_names: list, removed_feature_names: list, filename: str = "feature_selection_report.txt"):
+        feature_importance_dict = self.get_feature_importance(feature_names)
+       
+        with open(filename, "w", encoding="utf-8") as report_file:
+            report_file.write(f"Selected features: {len(selected_feature_names)} / {len(feature_names)}\n")
+            report_file.write(f"Removed features: {len(removed_feature_names)}\n\n")
+
+            report_file.write("Selected feature names:\n")
+            for feature_name in selected_feature_names:
+                report_file.write(f"{feature_name}: {feature_importance_dict[feature_name]:.10f}\n")
+
+            report_file.write("\nRemoved feature names:\n")
+            for feature_name in removed_feature_names:
+                report_file.write(f"{feature_name}: {feature_importance_dict[feature_name]:.10f}\n")
 
     @abstractmethod
-    def predict(self, X: np.ndarray) -> np.ndarray:
+    def train(self, X_train: np.ndarray, Y_train: np.ndarray):
         pass
 
     @abstractmethod
     def predict_probabilities(self, X: np.ndarray) -> np.ndarray:
         pass
 
-    @abstractmethod
-    def evaluate(self, X_test: np.ndarray, Y_test: np.ndarray):
-        pass
+    def _has_consecutive_windows(self, probs: np.ndarray, threshold: float, consecutive_windows: int) -> int:
+        if consecutive_windows <= 1:
+            return int(np.any(probs > threshold))
+
+        run = 0
+        for p in probs:
+            if p > threshold:
+                run += 1
+                if run >= consecutive_windows:
+                    return 1
+            else:
+                run = 0
+        return 0
+
+    def evaluate(
+        self,
+        X_test: np.ndarray,
+        Y_test: np.ndarray,
+        group_patient_ids_test: Optional[np.ndarray] = None,
+        consecutive_windows: int = 1,
+    ):
+        
+        #EVALUARE WINDOW-LEVEL
+        threshold = self.threshold
+        probs = self.predict_probabilities(X_test)[:, 1]
+        y_pred = (probs > threshold).astype(int)
+
+        print(f"The threshold is set to {threshold}\n")
+        print("Classification Report:")
+        print(classification_report(Y_test, y_pred))
+        print("Confusion Matrix:")
+        print(confusion_matrix(Y_test, y_pred))
+        print("ROC AUC Score:")
+        print(roc_auc_score(Y_test, probs))
+        print("PR AUC Score:")
+        print(average_precision_score(Y_test, probs))
+
+        #EVALUARE PATIENT-LEVEL
+        if group_patient_ids_test is not None:
+            
+            patient_ids = np.unique(group_patient_ids_test)
+
+            y_true_patient, y_score_patient, y_pred_patient = self.build_patient_level_arrays(X_test, Y_test, group_patient_ids_test, consecutive_windows)
+
+            print("\nPatient-level evaluation:")
+            print(f"Patients evaluated: {len(patient_ids)}")
+            print(f"Patient alert rule: {consecutive_windows} consecutive windows")
+            print("Patient-level Classification Report:")
+            print(classification_report(y_true_patient, y_pred_patient))
+            print("Patient-level Confusion Matrix:")
+            print(confusion_matrix(y_true_patient, y_pred_patient))
+
+            if np.unique(y_true_patient).size < 2:
+                print("Patient-level ROC AUC Score: n/a (single class)")
+            else:
+                print("Patient-level ROC AUC Score:")
+                print(roc_auc_score(y_true_patient, y_score_patient))
+
+            print("Patient-level PR AUC Score:")
+            print(average_precision_score(y_true_patient, y_score_patient))
+        
 
     
