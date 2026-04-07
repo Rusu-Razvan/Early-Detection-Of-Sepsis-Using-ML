@@ -166,7 +166,7 @@ def main():
 
     rf.train(X_train_extended, Y_train)
 
-    rf.threshold = rf.find_optimal_threshold_patient_level(X_val_extended, Y_val, group_patient_ids_val, consecutive_windows=2, target_recall=0.70)
+    rf.threshold = rf.find_optimal_threshold_patient_level(X_val_extended, Y_val, group_patient_ids_val, consecutive_windows=2, target_recall=0.80)
     
     print("Evaluation with 2 consecutive windows alert rule:\n")
     rf.evaluate(
@@ -177,13 +177,13 @@ def main():
     )
 
 
-    rf.threshold = rf.find_optimal_threshold_patient_level(X_val_extended, Y_val, group_patient_ids_val, consecutive_windows=1, target_recall=0.70)
+    rf.threshold = rf.find_optimal_threshold_patient_level(X_val_extended, Y_val, group_patient_ids_val, consecutive_windows=1, target_recall=0.80)
     print("\nEvaluation with 1 consecutive windows alert rule:\n")
     rf.evaluate(
         X_test_extended,
         Y_test,
         group_patient_ids_test,
-        consecutive_windows=1,
+        consecutive_windows=3,
     )
 
     
@@ -206,64 +206,66 @@ if __name__ == "__main__":
 '''
 #SCORE FROM THE CURRENT VERSION 
 
-
 Loading precomputed data
 
 Loaded precomputed data
 
 [Parallel(n_jobs=-1)]: Using backend ThreadingBackend with 12 concurrent workers.
-[Parallel(n_jobs=-1)]: Done  26 tasks      | elapsed:   17.3s
+[Parallel(n_jobs=-1)]: Done  26 tasks      | elapsed:   17.1s
 [Parallel(n_jobs=-1)]: Done 176 tasks      | elapsed:  1.5min
 [Parallel(n_jobs=-1)]: Done 426 tasks      | elapsed:  3.7min
 [Parallel(n_jobs=-1)]: Done 500 out of 500 | elapsed:  4.3min finished
-Extended features: 410 -> 428 columns
-Important base features extended: ['Lactate', 'Temp', 'Resp', 'RespRatio', 'Phosphate', 'BUN']
-Extended features: 410 -> 428 columns
-Important base features extended: ['Lactate', 'Temp', 'Resp', 'RespRatio', 'Phosphate', 'BUN']
-Extended features: 410 -> 428 columns
-Important base features extended: ['Lactate', 'Temp', 'Resp', 'RespRatio', 'Phosphate', 'BUN']
+Extended features: 410 -> 464 columns
+Important base features extended: 9 features
+New aggregations per feature: CV, Trend, Kurtosis, Skewness, Autocorr, Log_entropy (6 total)
+Extended features: 410 -> 464 columns
+Important base features extended: 9 features
+New aggregations per feature: CV, Trend, Kurtosis, Skewness, Autocorr, Log_entropy (6 total)
+Extended features: 410 -> 464 columns
+Important base features extended: 9 features
+New aggregations per feature: CV, Trend, Kurtosis, Skewness, Autocorr, Log_entropy (6 total)
 [Parallel(n_jobs=-1)]: Using backend ThreadingBackend with 12 concurrent workers.
-[Parallel(n_jobs=-1)]: Done  26 tasks      | elapsed:   18.9s
+[Parallel(n_jobs=-1)]: Done  26 tasks      | elapsed:   19.3s
 [Parallel(n_jobs=-1)]: Done 176 tasks      | elapsed:  1.6min
-[Parallel(n_jobs=-1)]: Done 426 tasks      | elapsed:  3.9min
-[Parallel(n_jobs=-1)]: Done 500 out of 500 | elapsed:  4.5min finished
+[Parallel(n_jobs=-1)]: Done 426 tasks      | elapsed:  3.8min
+[Parallel(n_jobs=-1)]: Done 500 out of 500 | elapsed:  4.4min finished
 [Parallel(n_jobs=12)]: Using backend ThreadingBackend with 12 concurrent workers.
 [Parallel(n_jobs=12)]: Done  26 tasks      | elapsed:    0.2s
-[Parallel(n_jobs=12)]: Done 176 tasks      | elapsed:    1.0s
-[Parallel(n_jobs=12)]: Done 426 tasks      | elapsed:    2.4s
-[Parallel(n_jobs=12)]: Done 500 out of 500 | elapsed:    2.7s finished
-Optimal threshold for patient-level evaluation found at recall >= 0.7: 0.11098168045282364 with precision 0.13951890034364262 and recall 0.712280701754386
+[Parallel(n_jobs=12)]: Done 176 tasks      | elapsed:    1.1s
+[Parallel(n_jobs=12)]: Done 426 tasks      | elapsed:    2.5s
+[Parallel(n_jobs=12)]: Done 500 out of 500 | elapsed:    2.9s finished
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.09174137562513351 with precision 0.11626721060683325 and recall 0.8
 Evaluation with 2 consecutive windows alert rule:
 
 [Parallel(n_jobs=12)]: Using backend ThreadingBackend with 12 concurrent workers.
 [Parallel(n_jobs=12)]: Done  26 tasks      | elapsed:    0.2s
 [Parallel(n_jobs=12)]: Done 176 tasks      | elapsed:    1.0s
-[Parallel(n_jobs=12)]: Done 426 tasks      | elapsed:    2.4s
-[Parallel(n_jobs=12)]: Done 500 out of 500 | elapsed:    2.8s finished
-The threshold is set to 0.11098168045282364
+[Parallel(n_jobs=12)]: Done 426 tasks      | elapsed:    2.5s
+[Parallel(n_jobs=12)]: Done 500 out of 500 | elapsed:    3.0s finished
+The threshold is set to 0.09174137562513351
 
 Classification Report:
               precision    recall  f1-score   support
 
-           0       0.99      0.81      0.89    159426
-           1       0.05      0.56      0.09      2831
+           0       0.99      0.72      0.84    159426
+           1       0.04      0.67      0.08      2831
 
-    accuracy                           0.80    162257
-   macro avg       0.52      0.69      0.49    162257
-weighted avg       0.97      0.80      0.88    162257
+    accuracy                           0.72    162257
+   macro avg       0.52      0.69      0.46    162257
+weighted avg       0.98      0.72      0.82    162257
 
 Confusion Matrix:
-[[129014  30412]
- [  1235   1596]]
+[[115160  44266]
+ [   946   1885]]
 ROC AUC Score:
-0.768516535143299
+0.765043954955269
 PR AUC Score:
-0.06249321769646235
+0.06681037475590465
 [Parallel(n_jobs=12)]: Using backend ThreadingBackend with 12 concurrent workers.
 [Parallel(n_jobs=12)]: Done  26 tasks      | elapsed:    0.2s
-[Parallel(n_jobs=12)]: Done 176 tasks      | elapsed:    1.0s
-[Parallel(n_jobs=12)]: Done 426 tasks      | elapsed:    2.3s
-[Parallel(n_jobs=12)]: Done 500 out of 500 | elapsed:    2.7s finished
+[Parallel(n_jobs=12)]: Done 176 tasks      | elapsed:    1.1s
+[Parallel(n_jobs=12)]: Done 426 tasks      | elapsed:    2.5s
+[Parallel(n_jobs=12)]: Done 500 out of 500 | elapsed:    2.9s finished
 
 Patient-level evaluation:
 Patients evaluated: 5829
@@ -271,77 +273,77 @@ Patient alert rule: 2 consecutive windows
 Patient-level Classification Report:
               precision    recall  f1-score   support
 
-           0       0.98      0.77      0.86      5542
-           1       0.13      0.66      0.22       287
+           0       0.98      0.68      0.81      5542
+           1       0.11      0.74      0.19       287
 
-    accuracy                           0.77      5829
-   macro avg       0.55      0.72      0.54      5829
-weighted avg       0.94      0.77      0.83      5829
+    accuracy                           0.69      5829
+   macro avg       0.54      0.71      0.50      5829
+weighted avg       0.94      0.69      0.78      5829
 
 Patient-level Confusion Matrix:
-[[4289 1253]
- [  97  190]]
+[[3788 1754]
+ [  76  211]]
 Patient-level ROC AUC Score:
-0.7991586579267349
+0.7949645217955505
 Patient-level PR AUC Score:
-0.23670734312842967
+0.2380494282342195
 [Parallel(n_jobs=12)]: Using backend ThreadingBackend with 12 concurrent workers.
 [Parallel(n_jobs=12)]: Done  26 tasks      | elapsed:    0.2s
 [Parallel(n_jobs=12)]: Done 176 tasks      | elapsed:    1.0s
-[Parallel(n_jobs=12)]: Done 426 tasks      | elapsed:    2.3s
+[Parallel(n_jobs=12)]: Done 426 tasks      | elapsed:    2.4s
 [Parallel(n_jobs=12)]: Done 500 out of 500 | elapsed:    2.7s finished
-Optimal threshold for patient-level evaluation found at recall >= 0.7: 0.11813071370124817 with precision 0.13750850918992513 and recall 0.7087719298245614
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.10043061524629593 with precision 0.11591255719369599 and recall 0.8
 
 Evaluation with 1 consecutive windows alert rule:
 
 [Parallel(n_jobs=12)]: Using backend ThreadingBackend with 12 concurrent workers.
 [Parallel(n_jobs=12)]: Done  26 tasks      | elapsed:    0.2s
 [Parallel(n_jobs=12)]: Done 176 tasks      | elapsed:    1.0s
-[Parallel(n_jobs=12)]: Done 426 tasks      | elapsed:    2.4s
-[Parallel(n_jobs=12)]: Done 500 out of 500 | elapsed:    2.8s finished
-The threshold is set to 0.11813071370124817
+[Parallel(n_jobs=12)]: Done 426 tasks      | elapsed:    2.5s
+[Parallel(n_jobs=12)]: Done 500 out of 500 | elapsed:    2.9s finished
+The threshold is set to 0.10043061524629593
 
 Classification Report:
               precision    recall  f1-score   support
 
-           0       0.99      0.83      0.91    159426
-           1       0.05      0.51      0.09      2831
+           0       0.99      0.76      0.86    159426
+           1       0.04      0.62      0.08      2831
 
-    accuracy                           0.83    162257
-   macro avg       0.52      0.67      0.50    162257
-weighted avg       0.97      0.83      0.89    162257
+    accuracy                           0.76    162257
+   macro avg       0.52      0.69      0.47    162257
+weighted avg       0.97      0.76      0.85    162257
 
 Confusion Matrix:
-[[133065  26361]
- [  1384   1447]]
+[[121596  37830]
+ [  1084   1747]]
 ROC AUC Score:
-0.768516535143299
+0.765043954955269
 PR AUC Score:
-0.06249321769646235
+0.06681037475590465
 [Parallel(n_jobs=12)]: Using backend ThreadingBackend with 12 concurrent workers.
-[Parallel(n_jobs=12)]: Done  26 tasks      | elapsed:    0.1s
-[Parallel(n_jobs=12)]: Done 176 tasks      | elapsed:    0.9s
+[Parallel(n_jobs=12)]: Done  26 tasks      | elapsed:    0.2s
+[Parallel(n_jobs=12)]: Done 176 tasks      | elapsed:    1.0s
 [Parallel(n_jobs=12)]: Done 426 tasks      | elapsed:    2.4s
 [Parallel(n_jobs=12)]: Done 500 out of 500 | elapsed:    2.8s finished
 
 Patient-level evaluation:
 Patients evaluated: 5829
-Patient alert rule: 1 consecutive windows
+Patient alert rule: 3 consecutive windows
 Patient-level Classification Report:
               precision    recall  f1-score   support
 
-           0       0.98      0.76      0.86      5542
-           1       0.13      0.67      0.22       287
+           0       0.98      0.75      0.85      5542
+           1       0.12      0.67      0.20       287
 
-    accuracy                           0.76      5829
-   macro avg       0.55      0.72      0.54      5829
-weighted avg       0.94      0.76      0.83      5829
+    accuracy                           0.74      5829
+   macro avg       0.55      0.71      0.53      5829
+weighted avg       0.94      0.74      0.82      5829
 
 Patient-level Confusion Matrix:
-[[4237 1305]
- [  94  193]]
+[[4144 1398]
+ [  95  192]]
 Patient-level ROC AUC Score:
-0.7984488423530419
+0.8011862533431747
 Patient-level PR AUC Score:
-0.23608406085216602
+0.24239539389870632
 '''

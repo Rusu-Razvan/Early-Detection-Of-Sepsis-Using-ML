@@ -237,10 +237,10 @@ class DataPreprocessor:
         important_features: List[str]
     ) -> Tuple[np.ndarray, List[str]]:
         """
-        Extend top 10 important base features with new aggregations:
-        - CV (Coefficient of Variation) = std / mean
-        - Trend = delta / window_size
-        - Kurtosis proxy = range / std (approximation for tail behavior)
+        Extend top 20 important base features with selective aggregations:
+        - CV (Coefficient of Variation) = std / mean (captures variability)
+        - Trend = delta / window_size (captures rate of change)
+        - Kurtosis proxy = range / std (captures tail behavior)
         
         Returns:
             - X_extended: Original features + new aggregations for important features
@@ -260,9 +260,9 @@ class DataPreprocessor:
             "mean_diff",
         ]
         
-        # Extract unique base feature names from important_features (top 10)
+        # Extract unique base feature names from important_features (top 20)
         important_base_features = []
-        for fname in important_features[:10]:
+        for fname in important_features[:20]:  # Changed from 50 to 20
             for base in base_features:
                 if fname.startswith(base + "_"):
                     if base not in important_base_features:
@@ -308,11 +308,36 @@ class DataPreprocessor:
                 kurtosis_proxy = np.divide(range_col, np.abs(std_col) + 1e-8)
                 extended_X_list.append(kurtosis_proxy.reshape(-1, 1))
                 extended_names.append(f"{base_feature}_kurtosis_proxy")
+            
+            # Skewness proxy = (max - mean) / range (asymmetry of distribution)
+            if "max" in feature_cols and "mean" in feature_cols and "range" in feature_cols:
+                max_col = X[:, feature_cols["max"]]
+                mean_col = X[:, feature_cols["mean"]]
+                range_col = X[:, feature_cols["range"]]
+                skewness_proxy = np.divide(max_col - mean_col, np.abs(range_col) + 1e-8)
+                extended_X_list.append(skewness_proxy.reshape(-1, 1))
+                extended_names.append(f"{base_feature}_skewness_proxy")
+            
+            # Autocorrelation lag-1 proxy = slope / std (normalized temporal persistence)
+            if "slope" in feature_cols and "std" in feature_cols:
+                slope_col = X[:, feature_cols["slope"]]
+                std_col = X[:, feature_cols["std"]]
+                autocorr_proxy = np.divide(slope_col, np.abs(std_col) + 1e-8)
+                extended_X_list.append(autocorr_proxy.reshape(-1, 1))
+                extended_names.append(f"{base_feature}_autocorr_proxy")
+            
+            # Log entropy = log(std) (nonlinear transformation of variability)
+            if "std" in feature_cols:
+                std_col = X[:, feature_cols["std"]]
+                log_entropy = np.log(np.abs(std_col) + 1e-8)
+                extended_X_list.append(log_entropy.reshape(-1, 1))
+                extended_names.append(f"{base_feature}_log_entropy")
         
         X_extended = np.hstack(extended_X_list)
         
         print(f"Extended features: {X.shape[1]} -> {X_extended.shape[1]} columns")
-        print(f"Important base features extended: {important_base_features}")
+        print(f"Important base features extended: {len(important_base_features)} features")
+        print(f"New aggregations per feature: CV, Trend, Kurtosis, Skewness, Autocorr, Log_entropy (6 total)")
         
         return X_extended, extended_names
 
