@@ -230,6 +230,92 @@ class DataPreprocessor:
         )
 
 
+    def extend_important_features(
+        self,
+        X: np.ndarray,
+        feature_names: List[str],
+        important_features: List[str]
+    ) -> Tuple[np.ndarray, List[str]]:
+        """
+        Extend top 10 important base features with new aggregations:
+        - CV (Coefficient of Variation) = std / mean
+        - Trend = delta / window_size
+        - Kurtosis proxy = range / std (approximation for tail behavior)
+        
+        Returns:
+            - X_extended: Original features + new aggregations for important features
+            - extended_names: Names of all columns in X_extended
+        """
+        base_features = FEATURE_COLUMNS + CLINICAL_FEATURES
+        aggregations = [
+            "mean",
+            "std",
+            "min",
+            "max",
+            "last",
+            "delta",
+            "range",
+            "last_vs_mean",
+            "slope",
+            "mean_diff",
+        ]
+        
+        # Extract unique base feature names from important_features (top 10)
+        important_base_features = []
+        for fname in important_features[:10]:
+            for base in base_features:
+                if fname.startswith(base + "_"):
+                    if base not in important_base_features:
+                        important_base_features.append(base)
+                    break
+        
+        # Start with original X
+        extended_X_list = [X]
+        extended_names = list(feature_names)
+        
+        # For each important base feature, compute and add new aggregations
+        for base_feature in important_base_features:
+            feature_cols = {}
+            
+            # Find indices for each aggregation of this base feature
+            for agg in aggregations:
+                col_name = f"{base_feature}_{agg}"
+                if col_name in feature_names:
+                    feature_cols[agg] = feature_names.index(col_name)
+            
+            if not feature_cols:
+                continue
+            
+            # Coefficient of Variation = std / mean (avoid div by zero)
+            if "mean" in feature_cols and "std" in feature_cols:
+                mean_col = X[:, feature_cols["mean"]]
+                std_col = X[:, feature_cols["std"]]
+                cv = np.divide(std_col, np.abs(mean_col) + 1e-8)
+                extended_X_list.append(cv.reshape(-1, 1))
+                extended_names.append(f"{base_feature}_cv")
+            
+            # Trend = delta / window_size (rate of change)
+            if "delta" in feature_cols:
+                delta_col = X[:, feature_cols["delta"]]
+                trend = delta_col / max(self.window_size, 1)
+                extended_X_list.append(trend.reshape(-1, 1))
+                extended_names.append(f"{base_feature}_trend")
+            
+            # Kurtosis proxy = range / std (approximation of tail behavior)
+            if "range" in feature_cols and "std" in feature_cols:
+                range_col = X[:, feature_cols["range"]]
+                std_col = X[:, feature_cols["std"]]
+                kurtosis_proxy = np.divide(range_col, np.abs(std_col) + 1e-8)
+                extended_X_list.append(kurtosis_proxy.reshape(-1, 1))
+                extended_names.append(f"{base_feature}_kurtosis_proxy")
+        
+        X_extended = np.hstack(extended_X_list)
+        
+        print(f"Extended features: {X.shape[1]} -> {X_extended.shape[1]} columns")
+        print(f"Important base features extended: {important_base_features}")
+        
+        return X_extended, extended_names
+
 '''
 
 #TEMPORARY CODE FOR DEBUGGING NAN AND INF VALUES IN CLINICAL FEATURE RATIOS.
