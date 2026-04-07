@@ -262,7 +262,7 @@ class DataPreprocessor:
         
         # Extract unique base feature names from important_features (top 20)
         important_base_features = []
-        for fname in important_features[:20]:  # Changed from 50 to 20
+        for fname in important_features[:35]:  
             for base in base_features:
                 if fname.startswith(base + "_"):
                     if base not in important_base_features:
