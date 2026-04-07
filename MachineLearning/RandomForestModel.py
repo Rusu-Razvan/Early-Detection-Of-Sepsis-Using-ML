@@ -55,7 +55,7 @@ class RandomForestModel(AbstractMLModel):
                                             n_jobs=-1) #only used when not tuning 
         
         self.target_recall = 0.80
-        self.threshold = 0.045
+        self.threshold = 0.095
 
     def train(self, X_train: np.ndarray, Y_train: np.ndarray):
         self.model.fit(X_train, Y_train)
