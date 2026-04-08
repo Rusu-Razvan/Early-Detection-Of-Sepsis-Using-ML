@@ -16,7 +16,7 @@ IMPOSSIBLE_VALUES = {
 
 class DataPreprocessor:
 
-    def __init__(self, window_size = 12, prediction_horizon = 12):
+    def __init__(self, window_size = 18, prediction_horizon = 12):
         self.window_size = window_size
         self.prediction_horizon = prediction_horizon
 
@@ -124,19 +124,22 @@ class DataPreprocessor:
         first = window[0]
 
         delta = last - first
-        range_ = max_ - min_
         last_vs_mean = last - mean
+        
+        # Robust aggregations
+        median = np.median(window, axis=0)
+        q75 = np.percentile(window, 75, axis=0)
+        q25 = np.percentile(window, 25, axis=0)
+        iqr = q75 - q25
+        last_vs_max = last - max_
 
         x = np.arange(len(window))
         slope = np.polyfit(x, window, 1)[0]
 
-        diff = np.diff(window, axis=0)
-        mean_diff = diff.mean(axis=0)
-
         return np.concatenate([
             mean, std, min_, max_, last,
-            delta, range_, last_vs_mean,
-            slope, mean_diff
+            delta, last_vs_mean, slope,
+            median, iqr, last_vs_max
         ])
 
     def get_engineered_feature_names(self) -> List[str]:
@@ -148,10 +151,11 @@ class DataPreprocessor:
             "max",
             "last",
             "delta",
-            "range",
             "last_vs_mean",
             "slope",
-            "mean_diff",
+            "median",
+            "iqr",
+            "last_vs_max",
         ]
         return [f"{feature}_{agg}" for agg in aggregations for feature in base_features]
 
@@ -254,15 +258,16 @@ class DataPreprocessor:
             "max",
             "last",
             "delta",
-            "range",
             "last_vs_mean",
             "slope",
-            "mean_diff",
+            "median",
+            "iqr",
+            "last_vs_max",
         ]
         
         # Extract unique base feature names from important_features (top 20)
         important_base_features = []
-        for fname in important_features[:35]:  
+        for fname in important_features[:20]:  
             for base in base_features:
                 if fname.startswith(base + "_"):
                     if base not in important_base_features:
@@ -285,8 +290,8 @@ class DataPreprocessor:
             
             if not feature_cols:
                 continue
-            
-            # Coefficient of Variation = std / mean (avoid div by zero)
+            '''
+            # 1. Coefficient of Variation = std / mean (relative variability)
             if "mean" in feature_cols and "std" in feature_cols:
                 mean_col = X[:, feature_cols["mean"]]
                 std_col = X[:, feature_cols["std"]]
@@ -294,31 +299,24 @@ class DataPreprocessor:
                 extended_X_list.append(cv.reshape(-1, 1))
                 extended_names.append(f"{base_feature}_cv")
             
-            # Trend = delta / window_size (rate of change)
-            if "delta" in feature_cols:
-                delta_col = X[:, feature_cols["delta"]]
-                trend = delta_col / max(self.window_size, 1)
-                extended_X_list.append(trend.reshape(-1, 1))
-                extended_names.append(f"{base_feature}_trend")
-            
-            # Kurtosis proxy = range / std (approximation of tail behavior)
-            if "range" in feature_cols and "std" in feature_cols:
-                range_col = X[:, feature_cols["range"]]
+            # 2. Kurtosis robust = IQR / std (tail behavior, robust to outliers)
+             if "iqr" in feature_cols and "std" in feature_cols:
+                iqr_col = X[:, feature_cols["iqr"]]
                 std_col = X[:, feature_cols["std"]]
-                kurtosis_proxy = np.divide(range_col, np.abs(std_col) + 1e-8)
-                extended_X_list.append(kurtosis_proxy.reshape(-1, 1))
-                extended_names.append(f"{base_feature}_kurtosis_proxy")
+                kurtosis_robust = np.divide(iqr_col, np.abs(std_col) + 1e-8)
+                extended_X_list.append(kurtosis_robust.reshape(-1, 1))
+                extended_names.append(f"{base_feature}_kurtosis_robust")
             
-            # Skewness proxy = (max - mean) / range (asymmetry of distribution)
-            if "max" in feature_cols and "mean" in feature_cols and "range" in feature_cols:
-                max_col = X[:, feature_cols["max"]]
+            # 3. Skewness robust = (mean - median) / std (Pearson's skewness coefficient)
+            if "mean" in feature_cols and "median" in feature_cols and "std" in feature_cols:
                 mean_col = X[:, feature_cols["mean"]]
-                range_col = X[:, feature_cols["range"]]
-                skewness_proxy = np.divide(max_col - mean_col, np.abs(range_col) + 1e-8)
-                extended_X_list.append(skewness_proxy.reshape(-1, 1))
-                extended_names.append(f"{base_feature}_skewness_proxy")
+                median_col = X[:, feature_cols["median"]]
+                std_col = X[:, feature_cols["std"]]
+                skewness_robust = np.divide(mean_col - median_col, np.abs(std_col) + 1e-8)
+                extended_X_list.append(skewness_robust.reshape(-1, 1))
+                extended_names.append(f"{base_feature}_skewness_robust")
             
-            # Autocorrelation lag-1 proxy = slope / std (normalized temporal persistence)
+            # 4. Autocorrelation lag-1 proxy = slope / std (temporal persistence)
             if "slope" in feature_cols and "std" in feature_cols:
                 slope_col = X[:, feature_cols["slope"]]
                 std_col = X[:, feature_cols["std"]]
@@ -326,18 +324,26 @@ class DataPreprocessor:
                 extended_X_list.append(autocorr_proxy.reshape(-1, 1))
                 extended_names.append(f"{base_feature}_autocorr_proxy")
             
-            # Log entropy = log(std) (nonlinear transformation of variability)
+            # 5. Log entropy = log(std) (nonlinear transformation of variability)
             if "std" in feature_cols:
                 std_col = X[:, feature_cols["std"]]
                 log_entropy = np.log(np.abs(std_col) + 1e-8)
                 extended_X_list.append(log_entropy.reshape(-1, 1))
                 extended_names.append(f"{base_feature}_log_entropy")
-        
+            
+            # 6. Peak to last = max - last (deterioration indicator: negative = recovering)
+            if "max" in feature_cols and "last" in feature_cols:
+                max_col = X[:, feature_cols["max"]]
+                last_col = X[:, feature_cols["last"]]
+                peak_to_last = max_col - last_col
+                extended_X_list.append(peak_to_last.reshape(-1, 1))
+                extended_names.append(f"{base_feature}_peak_to_last")
+            '''
         X_extended = np.hstack(extended_X_list)
         
         print(f"Extended features: {X.shape[1]} -> {X_extended.shape[1]} columns")
         print(f"Important base features extended: {len(important_base_features)} features")
-        print(f"New aggregations per feature: CV, Trend, Kurtosis, Skewness, Autocorr, Log_entropy (6 total)")
+        print(f"New aggregations per feature: CV, Kurtosis_robust, Skewness_robust, Autocorr_proxy, Log_entropy, Peak_to_last (6 total)")
         
         return X_extended, extended_names
 
