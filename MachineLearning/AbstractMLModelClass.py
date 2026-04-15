@@ -11,6 +11,9 @@ from sympy import rf
 class AbstractMLModel(ABC):
     
     def build_patient_level_arrays(self, X, Y, group_patient_ids, consecutive_windows):
+        if group_patient_ids is None or len(group_patient_ids) == 0:
+            raise ValueError("group_patient_ids is empty; cannot build patient-level arrays")
+
         patient_ids = np.unique(group_patient_ids)
         y_true_patient = []
         y_score_patient = []
@@ -20,6 +23,9 @@ class AbstractMLModel(ABC):
 
         for patient_id in patient_ids:
             mask = group_patient_ids == patient_id
+            if not np.any(mask):
+                raise ValueError(f"No windows found for patient_id={patient_id}")
+
             y_true_patient.append(int(np.any(Y[mask] == 1)))
             patient_probs = probs[mask]
             if patient_probs.size < consecutive_windows:

@@ -13,10 +13,16 @@ IMPOSSIBLE_VALUES = {
     "HCO3": (0.1, None),    # HCO3 should be positive
 }
 
+WINDOW_SIZE = 22
+PREDICTION_HORIZON = 18
 
 class DataPreprocessor:
 
-    def __init__(self, window_size = 22, prediction_horizon = 18):
+    def __init__(self, window_size = WINDOW_SIZE, prediction_horizon = PREDICTION_HORIZON):
+        if window_size < 2:
+            raise ValueError("window_size must be >= 2 for slope computation")
+        if prediction_horizon < 1:
+            raise ValueError("prediction_horizon must be >= 1")
         self.window_size = window_size
         self.prediction_horizon = prediction_horizon
 
@@ -167,6 +173,9 @@ class DataPreprocessor:
         X = []
         Y = []
         group_patient_ids = []
+        excluded_insufficient_history = 0
+        excluded_onset_too_early = 0
+        patients_with_windows = 0
 
         
 
@@ -187,10 +196,19 @@ class DataPreprocessor:
             onset_indices = np.where(labels == 1)[0]
             first_onset = int(onset_indices[0]) if len(onset_indices) > 0 else None
 
-            if n < self.window_size:
+            max_usable_len = n if first_onset is None else first_onset
+            effective_window_size = min(self.window_size, max_usable_len)
+
+            if effective_window_size < 2:
+                if first_onset is not None and first_onset < 2:
+                    excluded_onset_too_early += 1
+                else:
+                    excluded_insufficient_history += 1
                 continue
 
-            for start in range(n - self.window_size + 1):
+            patient_window_count = 0
+
+            for start in range(n - effective_window_size + 1):
 
                 # Keep only pre-onset windows for true early prediction.
                 #In the dataset:
@@ -198,39 +216,56 @@ class DataPreprocessor:
                 #In order to detect sepsis 6 hours before actual irl onset,
                 #we stop windows at the first positive label in the dataset, 
                 # which is 6 hours before actual irl onset. 
-                end = start + self.window_size - 1
+                end = start + effective_window_size - 1
                 if first_onset is not None and end >= first_onset:
                     break
 
                 
-                window = features[start:start + self.window_size]
+                window = features[start:start + effective_window_size]
 
                 aggregated = self.compute_features_for_window(window)
 
 
                 X.append(aggregated)
                 group_patient_ids.append(patient.patient_id)
+                patient_window_count += 1
                 
-
+                if first_onset is not None:
                 # For the label of the window, we check if there is any positive label
                 #  in the prediction horizon after the end of the window.
-                for label in labels[end:end + self.prediction_horizon]:
-                    if label == 1:
-                        Y.append(1)
-                        break
+                    window_labels = labels[end:end + self.prediction_horizon]
+                    Y.append(int(np.any(window_labels == 1)))
                 else:
-                    Y.append(0)
+                    Y.append(0)        
 
                 #Y.append(labels[end])
+
+            if patient_window_count > 0:
+                patients_with_windows += 1
 
 
 
     #        print(f"Processed patient {patient.patient_id}: Windows = {len(X)}\n")
 
+        excluded_total = excluded_insufficient_history + excluded_onset_too_early
+        print(
+            "Windowing summary: "
+            f"input_patients={len(patients)}, "
+            f"patients_with_windows={patients_with_windows}, "
+            f"excluded_patients={excluded_total}, "
+            f"total_windows={len(X)}"
+        )
+        if excluded_total > 0:
+            print(
+                "Exclusion reasons: "
+                f"insufficient_history={excluded_insufficient_history}, "
+                f"onset_too_early={excluded_onset_too_early}"
+            )
+
         return (
             np.array(X, dtype=np.float32),
             np.array(Y, dtype=np.int8),
-            np.array(group_patient_ids),
+            np.array(group_patient_ids)
         )
 
 
