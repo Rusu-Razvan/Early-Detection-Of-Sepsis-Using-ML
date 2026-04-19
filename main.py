@@ -1,4 +1,3 @@
-import boruta
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 
@@ -15,7 +14,6 @@ import matplotlib.pyplot as plt
 import shap
 from sklearn.feature_selection import SelectFromModel 
 from typing import Tuple
-from boruta import BorutaPy
 
 precomputed_files = [
         "X_train.npy",
