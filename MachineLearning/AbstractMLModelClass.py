@@ -5,10 +5,24 @@ from sklearn.metrics import average_precision_score, brier_score_loss, classific
 from sklearn.model_selection import StratifiedGroupKFold, train_test_split
 from skopt import BayesSearchCV
 from sklearn.feature_selection import SelectFromModel
-from sklearn.base import clone
-from sympy import rf 
 
 class AbstractMLModel(ABC):
+
+    def _positive_class_probs(self, X: np.ndarray) -> np.ndarray:
+        proba = np.asarray(self.predict_probabilities(X))
+
+        # Support both wrappers that return full predict_proba matrices and wrappers
+        # that return only positive-class probabilities.
+        if proba.ndim == 1:
+            return proba
+        if proba.ndim == 2:
+            if proba.shape[1] < 2:
+                raise ValueError(
+                    f"Expected at least 2 probability columns, got shape {proba.shape}"
+                )
+            return proba[:, 1]
+
+        raise ValueError(f"Unexpected probability array shape: {proba.shape}")
     
     def build_patient_level_arrays(self, X, Y, group_patient_ids, consecutive_windows):
         if group_patient_ids is None or len(group_patient_ids) == 0:
@@ -19,7 +33,7 @@ class AbstractMLModel(ABC):
         y_score_patient = []
         y_pred_patient = []
 
-        probs = self.predict_probabilities(X)[:, 1]
+        probs = self._positive_class_probs(X)
 
         for patient_id in patient_ids:
             mask = group_patient_ids == patient_id
@@ -42,7 +56,7 @@ class AbstractMLModel(ABC):
 
         return y_true_patient, y_score_patient, y_pred_patient
 
-    def hyperparameter_tuning(self, MLModel, X_train, Y_train, group_patient_ids_train, param_space, sample_fraction = 0.2, tuning_cv_splits = 3, tuning_n_iter = 15, tuning_n_jobs = 1, random_state = 42):
+    def hyperparameter_tuning(self, X_train, Y_train, group_patient_ids_train, param_space, sample_fraction = 0.2, tuning_cv_splits = 3, tuning_n_iter = 15, tuning_n_jobs = 1, random_state = 42):
     
         print("Starting hyperparameter tuning...\n")
 
@@ -53,7 +67,7 @@ class AbstractMLModel(ABC):
         )
 
         bayes_search = BayesSearchCV(
-        MLModel,
+        self.model,
         search_spaces=param_space,
         n_iter=tuning_n_iter,
         cv=cv,
@@ -81,10 +95,10 @@ class AbstractMLModel(ABC):
 
         print("Retraining final model on full X_train...\n")
         #adding the the deafult params from MLModel to final_params, but only those that are not already in best_params
-        for param, value in MLModel().get_params().items():
+        for param, value in self.model.get_params().items():
             if param not in best_params:
                 best_params[param] = value
-        final_model = MLModel(**best_params)
+        final_model = self.model.__class__(**best_params)
         final_model.fit(X_train, Y_train)
 
         return final_model, best_params, bayes_search.best_score_
@@ -125,7 +139,7 @@ class AbstractMLModel(ABC):
         val_auc = roc_auc_score(Y_val, probs_val)
         val_auprc = average_precision_score(Y_val, probs_val)
         val_brier = brier_score_loss(Y_val, probs_val)
-        val_recall = recall_score(Y_val, (probs_val > optimal_threshold).astype(int))
+        val_recall = recall_score(Y_val, (probs_val >= optimal_threshold).astype(int))
 
         print(f"Validation AUROC: {val_auc:.4f}")
         print(f"Validation AUPRC: {val_auprc:.4f}")
@@ -147,17 +161,34 @@ class AbstractMLModel(ABC):
             precision = precision[:-1]
             recall = recall[:-1]
 
+            if thresholds.size == 0:
+                raise ValueError("No threshold candidates produced for patient-level calibration")
+
             target_idx = np.where(recall >= target_recall)[0]
 
             if target_idx.size == 0:
                 print(f"No threshold found that achieves the target recall of {target_recall}. Defaulting to  threshold with highest recall.")
-                return thresholds[np.argmax(recall)]
+                best_idx = int(np.argmax(recall))
+                optimal_threshold = float(thresholds[best_idx])
+                self.threshold = optimal_threshold
+                achieved_recall = float(recall_score(y_true_patient, (y_score_patient > self.threshold).astype(int), zero_division=0))
+                print(f"Fallback patient-level threshold: {optimal_threshold} | achieved validation recall={achieved_recall:.4f}")
+                return optimal_threshold
         
 
             optimal_idx = max(target_idx, key = lambda i : (precision[i], recall[i], -thresholds[i]))
             optimal_threshold = thresholds[optimal_idx]
 
+            # Keep threshold on the model instance so callers can immediately evaluate
+            # even if they ignore this return value.
+            self.threshold = optimal_threshold
+
+            y_pred_at_threshold = (y_score_patient > self.threshold).astype(int)
+            achieved_recall = float(recall_score(y_true_patient, y_pred_at_threshold, zero_division=0))
+            achieved_precision = float(np.mean(y_true_patient[y_pred_at_threshold == 1])) if np.any(y_pred_at_threshold == 1) else 0.0
+
             print(f"Optimal threshold for patient-level evaluation found at recall >= {target_recall}: {optimal_threshold} with precision {precision[optimal_idx]} and recall {recall[optimal_idx]}")
+            print(f"Patient-level validation at chosen threshold: precision={achieved_precision:.4f}, recall={achieved_recall:.4f}")
         
             return optimal_threshold
          
@@ -212,11 +243,11 @@ class AbstractMLModel(ABC):
 
     def _has_consecutive_windows(self, probs: np.ndarray, threshold: float, consecutive_windows: int) -> int:
         if consecutive_windows <= 1:
-            return int(np.any(probs > threshold))
+            return int(np.any(probs >= threshold))
 
         run = 0
         for p in probs:
-            if p > threshold:
+            if p >= threshold:
                 run += 1
                 if run >= consecutive_windows:
                     return 1
@@ -234,8 +265,8 @@ class AbstractMLModel(ABC):
         
         #EVALUARE WINDOW-LEVEL
         threshold = self.threshold
-        probs = self.predict_probabilities(X_test)[:, 1]
-        y_pred = (probs > threshold).astype(int)
+        probs = self._positive_class_probs(X_test)
+        y_pred = (probs >= threshold).astype(int)
 
         print(f"The threshold is set to {threshold}\n")
         print("Classification Report:")

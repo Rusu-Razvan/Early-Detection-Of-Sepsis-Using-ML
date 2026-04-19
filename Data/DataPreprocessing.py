@@ -81,8 +81,8 @@ class DataPreprocessor:
 
 
 
-    def compute_global_means(self, train_patients: List[PatientRecord]) -> pd.Series:
-        cleaned_frames = [self.clean_values_before_fill(patient.data) for patient in train_patients]
+    def compute_global_means(self, patients: List[PatientRecord]) -> pd.Series:
+        cleaned_frames = [self.clean_values_before_fill(patient.data) for patient in patients]
         combined = pd.concat(cleaned_frames, ignore_index=True)
         return combined[FEATURE_COLUMNS].mean()
 
@@ -196,6 +196,16 @@ class DataPreprocessor:
             onset_indices = np.where(labels == 1)[0]
             first_onset = int(onset_indices[0]) if len(onset_indices) > 0 else None
 
+            '''
+
+            NEED AN OPTIMAL WAY TO MANAGE PATIENTS WITH TIME SERIES SHORTER THAN WINDOW SIZE
+
+            #Making variable length windows causes a high reduction in class 1 recall, even tough it boost AUROC
+            #A lot of patients end up having less than 3 windows pre-onset
+            #which makes it impossible to trigger the 3 consecutive windows alert rule.
+            #Even tough the scores contribute to finding a recall higher than 0.80 on validation
+            #when evaluating, the recall dropped from almost 0.80 to around 0.50
+            
             max_usable_len = n if first_onset is None else first_onset
             effective_window_size = min(self.window_size, max_usable_len)
 
@@ -207,6 +217,12 @@ class DataPreprocessor:
                 continue
 
             patient_window_count = 0
+            '''
+
+            if n < self.window_size:
+                continue
+
+            effective_window_size = self.window_size
 
             for start in range(n - effective_window_size + 1):
 
@@ -228,7 +244,7 @@ class DataPreprocessor:
 
                 X.append(aggregated)
                 group_patient_ids.append(patient.patient_id)
-                patient_window_count += 1
+                #patient_window_count += 1
                 
                 if first_onset is not None:
                 # For the label of the window, we check if there is any positive label
@@ -240,13 +256,10 @@ class DataPreprocessor:
 
                 #Y.append(labels[end])
 
-            if patient_window_count > 0:
-                patients_with_windows += 1
+           # if patient_window_count > 0:
+           #     patients_with_windows += 1
 
-
-
-    #        print(f"Processed patient {patient.patient_id}: Windows = {len(X)}\n")
-
+        '''
         excluded_total = excluded_insufficient_history + excluded_onset_too_early
         print(
             "Windowing summary: "
@@ -261,126 +274,12 @@ class DataPreprocessor:
                 f"insufficient_history={excluded_insufficient_history}, "
                 f"onset_too_early={excluded_onset_too_early}"
             )
-
+        '''
         return (
             np.array(X, dtype=np.float32),
             np.array(Y, dtype=np.int8),
             np.array(group_patient_ids)
         )
-
-
-    def extend_important_features(
-        self,
-        X: np.ndarray,
-        feature_names: List[str],
-        important_features: List[str]
-    ) -> Tuple[np.ndarray, List[str]]:
-        """
-        Extend top 20 important base features with selective aggregations:
-        - CV (Coefficient of Variation) = std / mean (captures variability)
-        - Trend = delta / window_size (captures rate of change)
-        - Kurtosis proxy = range / std (captures tail behavior)
-        
-        Returns:
-            - X_extended: Original features + new aggregations for important features
-            - extended_names: Names of all columns in X_extended
-        """
-        base_features = FEATURE_COLUMNS + CLINICAL_FEATURES
-        aggregations = [
-            "mean",
-            "std",
-            "min",
-            "max",
-            "last",
-            "delta",
-            "last_vs_mean",
-            "slope",
-            "median",
-            "iqr",
-            "last_vs_max",
-        ]
-        
-        # Extract unique base feature names from important_features (top 20)
-        important_base_features = []
-        for fname in important_features[:20]:  
-            for base in base_features:
-                if fname.startswith(base + "_"):
-                    if base not in important_base_features:
-                        important_base_features.append(base)
-                    break
-        
-        # Start with original X
-        extended_X_list = [X]
-        extended_names = list(feature_names)
-        
-        # For each important base feature, compute and add new aggregations
-        for base_feature in important_base_features:
-            feature_cols = {}
-            
-            # Find indices for each aggregation of this base feature
-            for agg in aggregations:
-                col_name = f"{base_feature}_{agg}"
-                if col_name in feature_names:
-                    feature_cols[agg] = feature_names.index(col_name)
-            
-            if not feature_cols:
-                continue
-            '''
-            # 1. Coefficient of Variation = std / mean (relative variability)
-            if "mean" in feature_cols and "std" in feature_cols:
-                mean_col = X[:, feature_cols["mean"]]
-                std_col = X[:, feature_cols["std"]]
-                cv = np.divide(std_col, np.abs(mean_col) + 1e-8)
-                extended_X_list.append(cv.reshape(-1, 1))
-                extended_names.append(f"{base_feature}_cv")
-            
-            # 2. Kurtosis robust = IQR / std (tail behavior, robust to outliers)
-             if "iqr" in feature_cols and "std" in feature_cols:
-                iqr_col = X[:, feature_cols["iqr"]]
-                std_col = X[:, feature_cols["std"]]
-                kurtosis_robust = np.divide(iqr_col, np.abs(std_col) + 1e-8)
-                extended_X_list.append(kurtosis_robust.reshape(-1, 1))
-                extended_names.append(f"{base_feature}_kurtosis_robust")
-            
-            # 3. Skewness robust = (mean - median) / std (Pearson's skewness coefficient)
-            if "mean" in feature_cols and "median" in feature_cols and "std" in feature_cols:
-                mean_col = X[:, feature_cols["mean"]]
-                median_col = X[:, feature_cols["median"]]
-                std_col = X[:, feature_cols["std"]]
-                skewness_robust = np.divide(mean_col - median_col, np.abs(std_col) + 1e-8)
-                extended_X_list.append(skewness_robust.reshape(-1, 1))
-                extended_names.append(f"{base_feature}_skewness_robust")
-            
-            # 4. Autocorrelation lag-1 proxy = slope / std (temporal persistence)
-            if "slope" in feature_cols and "std" in feature_cols:
-                slope_col = X[:, feature_cols["slope"]]
-                std_col = X[:, feature_cols["std"]]
-                autocorr_proxy = np.divide(slope_col, np.abs(std_col) + 1e-8)
-                extended_X_list.append(autocorr_proxy.reshape(-1, 1))
-                extended_names.append(f"{base_feature}_autocorr_proxy")
-            
-            # 5. Log entropy = log(std) (nonlinear transformation of variability)
-            if "std" in feature_cols:
-                std_col = X[:, feature_cols["std"]]
-                log_entropy = np.log(np.abs(std_col) + 1e-8)
-                extended_X_list.append(log_entropy.reshape(-1, 1))
-                extended_names.append(f"{base_feature}_log_entropy")
-            
-            # 6. Peak to last = max - last (deterioration indicator: negative = recovering)
-            if "max" in feature_cols and "last" in feature_cols:
-                max_col = X[:, feature_cols["max"]]
-                last_col = X[:, feature_cols["last"]]
-                peak_to_last = max_col - last_col
-                extended_X_list.append(peak_to_last.reshape(-1, 1))
-                extended_names.append(f"{base_feature}_peak_to_last")
-            '''
-        X_extended = np.hstack(extended_X_list)
-        
-        print(f"Extended features: {X.shape[1]} -> {X_extended.shape[1]} columns")
-        print(f"Important base features extended: {len(important_base_features)} features")
-        print(f"New aggregations per feature: CV, Kurtosis_robust, Skewness_robust, Autocorr_proxy, Log_entropy, Peak_to_last (6 total)")
-        
-        return X_extended, extended_names
 
 '''
 
