@@ -166,7 +166,12 @@ class DataPreprocessor:
         return [f"{feature}_{agg}" for agg in aggregations for feature in base_features]
 
 
-    def create_windows(self, patients: List[PatientRecord], global_means: Optional[pd.Series] = None) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    def create_windows(
+        self,
+        patients: List[PatientRecord],
+        global_means: Optional[pd.Series] = None,
+        use_imputation: bool = True,
+    ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
 
         print("Creating windows for patients.\n")
 
@@ -184,10 +189,16 @@ class DataPreprocessor:
             # print(f"Processing patient {patient.patient_id} ")
 
             df = patient.data.copy()
-
-            df = self.fill_missing_values(df, global_means)
+            if use_imputation:
+                df = self.fill_missing_values(df, global_means)
+            else:
+                # Keep NaNs for models that can natively route missing values.
+                # We still clean impossible values to NaN.
+                df = self.clean_values_before_fill(df)
 
             df = self.add_clinical_features(df)
+            # XGBoost handles NaN natively, but not infinities.
+            df = df.replace([np.inf, -np.inf], np.nan)
 
             features = df[FEATURE_COLUMNS + CLINICAL_FEATURES].to_numpy()
             labels = df["SepsisLabel"].to_numpy()

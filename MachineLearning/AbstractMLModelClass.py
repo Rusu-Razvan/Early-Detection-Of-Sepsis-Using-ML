@@ -78,14 +78,29 @@ class AbstractMLModel(ABC):
         verbose=2,
         )
 
-        X_tune, _ , Y_tune, _ , group_tune, _ = train_test_split(
-            X_train,
-            Y_train,
-            group_patient_ids_train,
-            test_size = 1 - sample_fraction,
-            stratify = Y_train,
-            random_state = random_state
+        if group_patient_ids_train is None or len(group_patient_ids_train) == 0:
+            raise ValueError("group_patient_ids_train is empty; cannot do patient-level tuning subsample")
+
+        # Subsample by patient (not by window) so one patient's windows never end up
+        # split between sampled and non-sampled sets.
+        patient_ids = np.unique(group_patient_ids_train)
+        patient_labels = np.array(
+            [int(np.any(Y_train[group_patient_ids_train == pid] == 1)) for pid in patient_ids],
+            dtype=np.int8,
         )
+
+        sampled_patient_ids, _ = train_test_split(
+            patient_ids,
+            test_size=1 - sample_fraction,
+            stratify=patient_labels,
+            random_state=random_state,
+        )
+        sampled_patient_ids = np.asarray(sampled_patient_ids)
+        selected_mask = np.isin(group_patient_ids_train, sampled_patient_ids)
+
+        X_tune = X_train[selected_mask]
+        Y_tune = Y_train[selected_mask]
+        group_tune = group_patient_ids_train[selected_mask]
 
         print("Performing Bayesian Optimization...\n")
         bayes_search.fit(X_tune, Y_tune, groups=group_tune)
@@ -154,7 +169,7 @@ class AbstractMLModel(ABC):
 
     def find_optimal_threshold_patient_level(self, X_val, Y_val, group_patient_ids_val, consecutive_windows: int, target_recall=0.8):
             
-            y_true_patient, y_score_patient, y_pred_patient = self.build_patient_level_arrays(X_val, Y_val, group_patient_ids_val, consecutive_windows)
+            y_true_patient, y_score_patient, _ = self.build_patient_level_arrays(X_val, Y_val, group_patient_ids_val, consecutive_windows)
 
             precision, recall, thresholds = precision_recall_curve(y_true_patient, y_score_patient)
 
@@ -171,7 +186,7 @@ class AbstractMLModel(ABC):
                 best_idx = int(np.argmax(recall))
                 optimal_threshold = float(thresholds[best_idx])
                 self.threshold = optimal_threshold
-                achieved_recall = float(recall_score(y_true_patient, (y_score_patient > self.threshold).astype(int), zero_division=0))
+                achieved_recall = float(recall_score(y_true_patient, (y_score_patient >= self.threshold).astype(int), zero_division=0))
                 print(f"Fallback patient-level threshold: {optimal_threshold} | achieved validation recall={achieved_recall:.4f}")
                 return optimal_threshold
         
@@ -183,7 +198,9 @@ class AbstractMLModel(ABC):
             # even if they ignore this return value.
             self.threshold = optimal_threshold
 
-            y_pred_at_threshold = (y_score_patient > self.threshold).astype(int)
+            # Use >= to match evaluation semantics of triggering on probabilities
+            # that are at least the threshold.
+            y_pred_at_threshold = (y_score_patient >= self.threshold).astype(int)
             achieved_recall = float(recall_score(y_true_patient, y_pred_at_threshold, zero_division=0))
             achieved_precision = float(np.mean(y_true_patient[y_pred_at_threshold == 1])) if np.any(y_pred_at_threshold == 1) else 0.0
 
@@ -243,6 +260,10 @@ class AbstractMLModel(ABC):
 
     def _has_consecutive_windows(self, probs: np.ndarray, threshold: float, consecutive_windows: int) -> int:
         if consecutive_windows <= 1:
+            return int(np.any(probs >= threshold))
+        if probs.size < consecutive_windows:
+            # Keep behavior consistent with patient_score construction in
+            # build_patient_level_arrays for short patient trajectories.
             return int(np.any(probs >= threshold))
 
         run = 0
