@@ -3,5 +3,6 @@ numpy==2.2.6
 pandas==2.3.3
 scikit-learn==1.7.2
 scikit-optimize==0.10.2
+optuna==4.8.0
 shap==0.49.1
 xgboost==3.2.0

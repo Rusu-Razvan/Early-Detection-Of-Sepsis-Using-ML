@@ -30,7 +30,7 @@ class XgBoostModel(AbstractMLModel):
             learning_rate=self.learning_rate,
             min_child_weight=self.min_child_weight,
             subsample=self.subsample,
-            colsample_bytree=0.8,
+            colsample_bytree=self.colsample_bytree,
             scale_pos_weight=self.scale_pos_weight,
             # Hardcoded stable defaults; keep constructor focused on the highest-impact knobs.
             objective="binary:logistic",
@@ -40,7 +40,7 @@ class XgBoostModel(AbstractMLModel):
             reg_alpha=0.0,
             gamma=0.0,
             n_jobs=-1,
-            random_state=42,
+            random_state=self.random_state,
         )
         self.threshold = 0.05
 

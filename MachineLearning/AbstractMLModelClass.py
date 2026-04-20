@@ -1,12 +1,93 @@
 from abc import ABC, abstractmethod
 from typing import Optional
+import inspect
 import numpy as np
+import optuna
 from sklearn.metrics import average_precision_score, brier_score_loss, classification_report, confusion_matrix, precision_recall_curve, recall_score, roc_auc_score
 from sklearn.model_selection import StratifiedGroupKFold, train_test_split
-from skopt import BayesSearchCV
+from sklearn.base import clone
 from sklearn.feature_selection import SelectFromModel
 
 class AbstractMLModel(ABC):
+
+    def _positive_probs_from_estimator(self, estimator, X: np.ndarray) -> np.ndarray:
+        proba = np.asarray(estimator.predict_proba(X))
+        if proba.ndim == 1:
+            return proba
+        if proba.ndim == 2:
+            if proba.shape[1] < 2:
+                raise ValueError(f"Expected at least 2 probability columns, got shape {proba.shape}")
+            return proba[:, 1]
+        raise ValueError(f"Unexpected probability array shape: {proba.shape}")
+
+    def _build_patient_level_scores_from_probs(
+        self,
+        Y: np.ndarray,
+        group_patient_ids: np.ndarray,
+        probs: np.ndarray,
+        consecutive_windows: int,
+    ):
+        patient_ids = np.unique(group_patient_ids)
+        y_true_patient = []
+        y_score_patient = []
+
+        for patient_id in patient_ids:
+            mask = group_patient_ids == patient_id
+            patient_probs = probs[mask]
+            y_true_patient.append(int(np.any(Y[mask] == 1)))
+
+            if patient_probs.size < consecutive_windows:
+                patient_score = float(np.max(patient_probs))
+            else:
+                windows = np.lib.stride_tricks.sliding_window_view(patient_probs, consecutive_windows)
+                patient_score = float(np.max(np.min(windows, axis=1)))
+            y_score_patient.append(patient_score)
+
+        return np.asarray(y_true_patient, dtype=np.int8), np.asarray(y_score_patient, dtype=np.float32)
+
+    def _suggest_params_from_trial(self, trial: optuna.trial.Trial, param_space):
+        params = {}
+        for param_name, values in param_space.items():
+            if isinstance(values, tuple) and len(values) == 2:
+                low, high = values
+                if isinstance(low, int) and isinstance(high, int):
+                    params[param_name] = trial.suggest_int(param_name, low, high)
+                else:
+                    # Use log scale when both bounds are positive and span at least one decade.
+                    low_f = float(low)
+                    high_f = float(high)
+                    use_log = low_f > 0.0 and (high_f / low_f) >= 10.0
+                    params[param_name] = trial.suggest_float(param_name, low_f, high_f, log=use_log)
+            elif isinstance(values, (list, tuple)):
+                if len(values) == 0:
+                    raise ValueError(f"Empty candidate list for {param_name}")
+                params[param_name] = trial.suggest_categorical(param_name, list(values))
+            else:
+                raise ValueError(f"Unsupported search space for {param_name}: {values}")
+
+        return params
+
+    def _fit_estimator_with_optional_early_stopping(
+        self,
+        estimator,
+        X_train,
+        Y_train,
+        X_val=None,
+        Y_val=None,
+        early_stopping_rounds: Optional[int] = None,
+    ):
+        fit_kwargs = {}
+        fit_params = inspect.signature(estimator.fit).parameters
+
+        if X_val is not None and Y_val is not None:
+            if "eval_set" in fit_params:
+                fit_kwargs["eval_set"] = [(X_val, Y_val)]
+            if "verbose" in fit_params:
+                fit_kwargs["verbose"] = False
+            if early_stopping_rounds is not None and "early_stopping_rounds" in fit_params:
+                fit_kwargs["early_stopping_rounds"] = early_stopping_rounds
+
+        estimator.fit(X_train, Y_train, **fit_kwargs)
 
     def _positive_class_probs(self, X: np.ndarray) -> np.ndarray:
         proba = np.asarray(self.predict_probabilities(X))
@@ -56,7 +137,21 @@ class AbstractMLModel(ABC):
 
         return y_true_patient, y_score_patient, y_pred_patient
 
-    def hyperparameter_tuning(self, X_train, Y_train, group_patient_ids_train, param_space, sample_fraction = 0.2, tuning_cv_splits = 3, tuning_n_iter = 15, tuning_n_jobs = 1, random_state = 42):
+    def hyperparameter_tuning(
+        self,
+        X_train,
+        Y_train,
+        group_patient_ids_train,
+        param_space,
+        sample_fraction = 0.5,
+        tuning_cv_splits = 5,
+        tuning_n_iter = 50,
+        tuning_n_jobs = 1,
+        random_state = 42,
+        consecutive_windows: int = 3,
+        scoring_metric: str = "average_precision",
+        early_stopping_rounds: Optional[int] = 50,
+    ):
     
         print("Starting hyperparameter tuning...\n")
 
@@ -64,18 +159,6 @@ class AbstractMLModel(ABC):
         n_splits=tuning_cv_splits, 
         shuffle=True, 
         random_state=random_state
-        )
-
-        bayes_search = BayesSearchCV(
-        self.model,
-        search_spaces=param_space,
-        n_iter=tuning_n_iter,
-        cv=cv,
-        scoring='average_precision',
-        random_state=random_state,
-        n_jobs=tuning_n_jobs,
-        refit=True,
-        verbose=2,
         )
 
         if group_patient_ids_train is None or len(group_patient_ids_train) == 0:
@@ -102,21 +185,93 @@ class AbstractMLModel(ABC):
         Y_tune = Y_train[selected_mask]
         group_tune = group_patient_ids_train[selected_mask]
 
-        print("Performing Bayesian Optimization...\n")
-        bayes_search.fit(X_tune, Y_tune, groups=group_tune)
+        print("Performing grouped patient-level Bayesian search with Optuna...\n")
 
-        best_params = bayes_search.best_params_
+        def objective(trial: optuna.trial.Trial) -> float:
+            params = self._suggest_params_from_trial(trial, param_space)
+            fold_scores = []
+            for fold_idx, (train_idx, val_idx) in enumerate(cv.split(X_tune, Y_tune, groups=group_tune), start=1):
+                X_fold_train = X_tune[train_idx]
+                Y_fold_train = Y_tune[train_idx]
+                X_fold_val = X_tune[val_idx]
+                Y_fold_val = Y_tune[val_idx]
+                groups_fold_val = group_tune[val_idx]
+
+                estimator = clone(self.model)
+                estimator.set_params(**params)
+
+                self._fit_estimator_with_optional_early_stopping(
+                    estimator,
+                    X_fold_train,
+                    Y_fold_train,
+                    X_fold_val,
+                    Y_fold_val,
+                    early_stopping_rounds=early_stopping_rounds,
+                )
+
+                probs_val = self._positive_probs_from_estimator(estimator, X_fold_val)
+                y_true_patient, y_score_patient = self._build_patient_level_scores_from_probs(
+                    Y_fold_val,
+                    groups_fold_val,
+                    probs_val,
+                    consecutive_windows=consecutive_windows,
+                )
+
+                if np.unique(y_true_patient).size < 2:
+                    continue
+
+                if scoring_metric == "average_precision":
+                    fold_score = float(average_precision_score(y_true_patient, y_score_patient))
+                elif scoring_metric == "roc_auc":
+                    fold_score = float(roc_auc_score(y_true_patient, y_score_patient))
+                else:
+                    raise ValueError(f"Unsupported scoring_metric: {scoring_metric}")
+
+                fold_scores.append(fold_score)
+                print(
+                    f"Trial {trial.number + 1}/{tuning_n_iter} | "
+                    f"fold {fold_idx}/{tuning_cv_splits} | score={fold_score:.6f}"
+                )
+
+            if len(fold_scores) == 0:
+                candidate_score = -1.0
+            else:
+                candidate_score = float(np.mean(fold_scores))
+
+            print(
+                f"Trial {trial.number + 1}/{tuning_n_iter} params={params} "
+                f"mean_patient_{scoring_metric}={candidate_score:.6f}"
+            )
+            return candidate_score
+
+        sampler = optuna.samplers.TPESampler(seed=random_state)
+        study = optuna.create_study(direction="maximize", sampler=sampler)
+        study.optimize(
+            objective,
+            n_trials=tuning_n_iter,
+            n_jobs=tuning_n_jobs,
+            show_progress_bar=False,
+        )
+
+        best_params = study.best_params if len(study.trials) > 0 else None
+        best_score = float(study.best_value) if len(study.trials) > 0 else float("-inf")
+        if best_params is None:
+            raise RuntimeError("Hyperparameter tuning failed to produce a valid parameter set.")
+
         print(f"Best params found: {best_params}\n")
 
         print("Retraining final model on full X_train...\n")
-        #adding the the deafult params from MLModel to final_params, but only those that are not already in best_params
-        for param, value in self.model.get_params().items():
-            if param not in best_params:
-                best_params[param] = value
-        final_model = self.model.__class__(**best_params)
-        final_model.fit(X_train, Y_train)
+        final_model = clone(self.model)
+        final_model.set_params(**best_params)
+        self._fit_estimator_with_optional_early_stopping(
+            final_model,
+            X_train,
+            Y_train,
+            early_stopping_rounds=None,
+        )
 
-        return final_model, best_params, bayes_search.best_score_
+        resolved_best_params = final_model.get_params()
+        return final_model, resolved_best_params, best_score
 
 
 

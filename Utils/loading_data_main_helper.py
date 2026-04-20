@@ -2,6 +2,7 @@ from Data.DataLoader import DataLoader
 from Data.DataPreprocessing import DataPreprocessor
 from MachineLearning.RandomForestModel import RandomForestModel
 from MachineLearning.XGBoostModel import XgBoostModel
+import os
 import numpy as np
 from typing import Tuple
 
@@ -16,18 +17,6 @@ precomputed_files = [
         "group_patient_ids_train.npy",
         "group_patient_ids_val.npy",
         "group_patient_ids_test.npy"
-    ]
-
-precomputed_files_xgb_native_missing = [
-        "X_train_xgb_native_missing.npy",
-        "Y_train_xgb_native_missing.npy",
-        "X_val_xgb_native_missing.npy",
-        "Y_val_xgb_native_missing.npy",
-        "X_test_xgb_native_missing.npy",
-        "Y_test_xgb_native_missing.npy",
-        "group_patient_ids_train_xgb_native_missing.npy",
-        "group_patient_ids_val_xgb_native_missing.npy",
-        "group_patient_ids_test_xgb_native_missing.npy"
     ]
 
 def log_patient_coverage(split_name: str, input_patients, group_ids: np.ndarray) -> None:
@@ -112,59 +101,6 @@ def create_and_load_model_data( data_dir, process = DataPreprocessor()) -> Tuple
 
     return X_train, Y_train, X_val, Y_val, X_test, Y_test, group_patient_ids_train, group_patient_ids_val, group_patient_ids_test
 
-def create_and_load_xgb_native_missing_data(data_dir, process = DataPreprocessor()) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    path = os.path.join(data_dir, "Data", "Dataset.csv")
-    print(f"Path for XGBoost native-missing data: {path}\n")
-    loader = DataLoader(path)
-
-    if all(os.path.exists(path) for path in precomputed_files_xgb_native_missing):
-        print("Loading precomputed XGBoost native-missing data\n")
-        X_train = np.load("X_train_xgb_native_missing.npy").astype(np.float32, copy=False)
-        Y_train = np.load("Y_train_xgb_native_missing.npy")
-        X_val = np.load("X_val_xgb_native_missing.npy").astype(np.float32, copy=False)
-        Y_val = np.load("Y_val_xgb_native_missing.npy")
-        X_test = np.load("X_test_xgb_native_missing.npy").astype(np.float32, copy=False)
-        Y_test = np.load("Y_test_xgb_native_missing.npy")
-        group_patient_ids_train = np.load("group_patient_ids_train_xgb_native_missing.npy")
-        group_patient_ids_val = np.load("group_patient_ids_val_xgb_native_missing.npy")
-        group_patient_ids_test = np.load("group_patient_ids_test_xgb_native_missing.npy")
-        print("Loaded precomputed XGBoost native-missing data\n")
-    else:
-        print("Computing XGBoost native-missing data\n")
-        patients = loader.load_all_patients()
-        print(f"Loaded {len(patients)} patients.\n")
-        train_patients, val_patients, test_patients = process.split_patients_train_val_test(
-            patients, train_size=0.70, val_size=0.15, test_size=0.15, random_state=42
-        )
-        print("Split the patients into train/val/test (70/15/15)\n")
-
-        X_train, Y_train, group_patient_ids_train = process.create_windows(
-            train_patients, global_means=None, use_imputation=False
-        )
-        log_patient_coverage("Train (xgb native missing)", train_patients, group_patient_ids_train)
-        np.save("X_train_xgb_native_missing.npy", X_train)
-        np.save("Y_train_xgb_native_missing.npy", Y_train)
-        np.save("group_patient_ids_train_xgb_native_missing.npy", group_patient_ids_train)
-
-        X_val, Y_val, group_patient_ids_val = process.create_windows(
-            val_patients, global_means=None, use_imputation=False
-        )
-        log_patient_coverage("Validation (xgb native missing)", val_patients, group_patient_ids_val)
-        np.save("X_val_xgb_native_missing.npy", X_val)
-        np.save("Y_val_xgb_native_missing.npy", Y_val)
-        np.save("group_patient_ids_val_xgb_native_missing.npy", group_patient_ids_val)
-
-        X_test, Y_test, group_patient_ids_test = process.create_windows(
-            test_patients, global_means=None, use_imputation=False
-        )
-        log_patient_coverage("Test (xgb native missing)", test_patients, group_patient_ids_test)
-        np.save("X_test_xgb_native_missing.npy", X_test)
-        np.save("Y_test_xgb_native_missing.npy", Y_test)
-        np.save("group_patient_ids_test_xgb_native_missing.npy", group_patient_ids_test)
-        print("Created XGBoost native-missing train/val/test windows\n")
-
-    return X_train, Y_train, X_val, Y_val, X_test, Y_test, group_patient_ids_train, group_patient_ids_val, group_patient_ids_test
-
 def run_xgb_pipeline(
     label: str,
     X_train: np.ndarray,
@@ -200,12 +136,25 @@ def run_xgb_pipeline(
         "n_estimators": (100, 500),
         "max_depth": (3, 10),
         "learning_rate": (0.01, 0.3),
+        "colsample_bytree": (0.5, 1.0),
         "subsample": (0.5, 1.0),
         "min_child_weight": (1, 10),
+        "gamma": (0.0, 5.0),
+        "reg_alpha": (0.0, 5.0),
+        "reg_lambda": (0.5, 10.0),
     }
 
     best_xgb, best_params, best_pr_auc_score = xgb.hyperparameter_tuning(
-        X_train, Y_train, group_patient_ids_train, xgb_param_space
+        X_train,
+        Y_train,
+        group_patient_ids_train,
+        xgb_param_space,
+        sample_fraction=0.5,
+        tuning_cv_splits=3,
+        tuning_n_iter=15,
+        consecutive_windows=3,
+        scoring_metric="average_precision",
+        early_stopping_rounds=50,
     )
     xgb.model = best_xgb
     print(f"Best hyperparameters for XGBoost ({label}):\n{best_params}\n")
