@@ -115,7 +115,7 @@ class DataPreprocessor:
         df["Metabolic"] = df["Lactate"] / df["HCO3"]
         df["Perfusion"] = df["MAP"] / df["HR"]
         df["OxygenRatio"] = df["SaO2"] / df["FiO2"]
-
+        #add Lactate/Creatinine 
         return df
                                              
     

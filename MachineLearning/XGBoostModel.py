@@ -4,15 +4,16 @@ import xgboost as xgb
 from typing import Optional
 
 class XgBoostModel(AbstractMLModel):
+    #Changed the default parameters to the ones found with Bayesian optimization with Optuna
     def __init__(
         self,
         random_state=42,
-        n_estimators=200,
-        max_depth=6,
-        learning_rate=0.1,
-        min_child_weight=1.0,
-        subsample=0.8,
-        colsample_bytree=0.8,
+        n_estimators=487,
+        max_depth=3,
+        learning_rate=0.026,
+        min_child_weight=7,
+        subsample=0.77,
+        colsample_bytree=0.67,
         scale_pos_weight=1.0,
     ):
         self.n_estimators = n_estimators
@@ -36,9 +37,9 @@ class XgBoostModel(AbstractMLModel):
             objective="binary:logistic",
             eval_metric='logloss',
             tree_method="hist",
-            reg_lambda=1.0,
-            reg_alpha=0.0,
-            gamma=0.0,
+            reg_lambda=0.505,
+            reg_alpha=2.68,
+            gamma=1.06,
             n_jobs=-1,
             random_state=self.random_state,
         )

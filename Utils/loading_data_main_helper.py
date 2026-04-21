@@ -124,11 +124,6 @@ def run_xgb_pipeline(
     scale_pos_weight = negative_count / positive_count
 
     xgb = XgBoostModel(
-        n_estimators=250,
-        max_depth=8,
-        learning_rate=0.1,
-        min_child_weight=2.0,
-        subsample=0.8,
         scale_pos_weight=scale_pos_weight
     )
 

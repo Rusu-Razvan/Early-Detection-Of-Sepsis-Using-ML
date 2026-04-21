@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Optional
+from typing import Any, Dict, Optional, Tuple
 import inspect
 import numpy as np
 import optuna
@@ -8,64 +8,14 @@ from sklearn.model_selection import StratifiedGroupKFold, train_test_split
 from sklearn.base import clone
 from sklearn.feature_selection import SelectFromModel
 
+from .patient_aggregation import build_patient_level_scores_from_probs
+from .tuning_utils import compute_patient_level_score, extract_positive_class_probs, suggest_params_from_trial, validate_param_space
+
 class AbstractMLModel(ABC):
 
-    def _positive_probs_from_estimator(self, estimator, X: np.ndarray) -> np.ndarray:
-        proba = np.asarray(estimator.predict_proba(X))
-        if proba.ndim == 1:
-            return proba
-        if proba.ndim == 2:
-            if proba.shape[1] < 2:
-                raise ValueError(f"Expected at least 2 probability columns, got shape {proba.shape}")
-            return proba[:, 1]
-        raise ValueError(f"Unexpected probability array shape: {proba.shape}")
-
-    def _build_patient_level_scores_from_probs(
-        self,
-        Y: np.ndarray,
-        group_patient_ids: np.ndarray,
-        probs: np.ndarray,
-        consecutive_windows: int,
-    ):
-        patient_ids = np.unique(group_patient_ids)
-        y_true_patient = []
-        y_score_patient = []
-
-        for patient_id in patient_ids:
-            mask = group_patient_ids == patient_id
-            patient_probs = probs[mask]
-            y_true_patient.append(int(np.any(Y[mask] == 1)))
-
-            if patient_probs.size < consecutive_windows:
-                patient_score = float(np.max(patient_probs))
-            else:
-                windows = np.lib.stride_tricks.sliding_window_view(patient_probs, consecutive_windows)
-                patient_score = float(np.max(np.min(windows, axis=1)))
-            y_score_patient.append(patient_score)
-
-        return np.asarray(y_true_patient, dtype=np.int8), np.asarray(y_score_patient, dtype=np.float32)
-
-    def _suggest_params_from_trial(self, trial: optuna.trial.Trial, param_space):
-        params = {}
-        for param_name, values in param_space.items():
-            if isinstance(values, tuple) and len(values) == 2:
-                low, high = values
-                if isinstance(low, int) and isinstance(high, int):
-                    params[param_name] = trial.suggest_int(param_name, low, high)
-                else:
-                    # Use log scale when both bounds are positive and span at least one decade.
-                    low_f = float(low)
-                    high_f = float(high)
-                    use_log = low_f > 0.0 and (high_f / low_f) >= 10.0
-                    params[param_name] = trial.suggest_float(param_name, low_f, high_f, log=use_log)
-            elif isinstance(values, (list, tuple)):
-                if len(values) == 0:
-                    raise ValueError(f"Empty candidate list for {param_name}")
-                params[param_name] = trial.suggest_categorical(param_name, list(values))
-            else:
-                raise ValueError(f"Unsupported search space for {param_name}: {values}")
-
-        return params
+    def _positive_class_probs(self, X: np.ndarray, estimator=None) -> np.ndarray:
+        source = estimator if estimator is not None else self
+        return extract_positive_class_probs(source.predict_proba(X) if estimator is not None else self.predict_probabilities(X))
 
     def _fit_estimator_with_optional_early_stopping(
         self,
@@ -89,78 +39,36 @@ class AbstractMLModel(ABC):
 
         estimator.fit(X_train, Y_train, **fit_kwargs)
 
-    def _positive_class_probs(self, X: np.ndarray) -> np.ndarray:
-        proba = np.asarray(self.predict_probabilities(X))
-
-        # Support both wrappers that return full predict_proba matrices and wrappers
-        # that return only positive-class probabilities.
-        if proba.ndim == 1:
-            return proba
-        if proba.ndim == 2:
-            if proba.shape[1] < 2:
-                raise ValueError(
-                    f"Expected at least 2 probability columns, got shape {proba.shape}"
-                )
-            return proba[:, 1]
-
-        raise ValueError(f"Unexpected probability array shape: {proba.shape}")
-    
-    def build_patient_level_arrays(self, X, Y, group_patient_ids, consecutive_windows):
+    def build_patient_level_arrays(self, X, Y, group_patient_ids, consecutive_windows, estimator=None):
         if group_patient_ids is None or len(group_patient_ids) == 0:
             raise ValueError("group_patient_ids is empty; cannot build patient-level arrays")
 
-        patient_ids = np.unique(group_patient_ids)
-        y_true_patient = []
-        y_score_patient = []
-        y_pred_patient = []
+        probs = self._positive_class_probs(X, estimator=estimator)
+        patient_ids, y_true_patient, y_score_patient = build_patient_level_scores_from_probs(
+            Y,
+            group_patient_ids,
+            probs,
+            consecutive_windows,
+        )
 
-        probs = self._positive_class_probs(X)
-
-        for patient_id in patient_ids:
-            mask = group_patient_ids == patient_id
-            if not np.any(mask):
-                raise ValueError(f"No windows found for patient_id={patient_id}")
-
-            y_true_patient.append(int(np.any(Y[mask] == 1)))
-            patient_probs = probs[mask]
-            if patient_probs.size < consecutive_windows:
-                patient_score = float(np.max(patient_probs))
-            else:
-                windows = np.lib.stride_tricks.sliding_window_view(patient_probs, consecutive_windows)
-                patient_score = float(np.max(np.min(windows, axis=1)))
-            y_score_patient.append(patient_score)
-            y_pred_patient.append(self._has_consecutive_windows(patient_probs, self.threshold, consecutive_windows))
-
-        y_true_patient = np.array(y_true_patient, dtype=np.int8)
-        y_score_patient = np.array(y_score_patient, dtype=np.float32)
-        y_pred_patient = np.array(y_pred_patient, dtype=np.int8)
+        y_pred_patient = np.array(
+            [
+                self._has_consecutive_windows(probs[group_patient_ids == pid], self.threshold, consecutive_windows)
+                for pid in patient_ids
+            ],
+            dtype=np.int8,
+        )
 
         return y_true_patient, y_score_patient, y_pred_patient
 
-    def hyperparameter_tuning(
+    def _subsample_patient_training_data(
         self,
-        X_train,
-        Y_train,
-        group_patient_ids_train,
-        param_space,
-        sample_fraction = 0.5,
-        tuning_cv_splits = 5,
-        tuning_n_iter = 50,
-        tuning_n_jobs = 1,
-        random_state = 42,
-        consecutive_windows: int = 3,
-        scoring_metric: str = "average_precision",
-        early_stopping_rounds: Optional[int] = 50,
-    ):
-    
-        print("Starting hyperparameter tuning...\n")
-
-        cv = StratifiedGroupKFold(
-        n_splits=tuning_cv_splits, 
-        shuffle=True, 
-        random_state=random_state
-        )
-
+        X_train: np.ndarray,
+        Y_train: np.ndarray,
+        group_patient_ids_train: np.ndarray,
+        sample_fraction: float,
+        random_state: int,
+    ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
         if group_patient_ids_train is None or len(group_patient_ids_train) == 0:
             raise ValueError("group_patient_ids_train is empty; cannot do patient-level tuning subsample")
 
@@ -184,59 +92,123 @@ class AbstractMLModel(ABC):
         X_tune = X_train[selected_mask]
         Y_tune = Y_train[selected_mask]
         group_tune = group_patient_ids_train[selected_mask]
+        return X_tune, Y_tune, group_tune
+
+    def _evaluate_tuning_candidate(
+        self,
+        params: Dict[str, Any],
+        cv: StratifiedGroupKFold,
+        X_tune: np.ndarray,
+        Y_tune: np.ndarray,
+        group_tune: np.ndarray,
+        consecutive_windows: int,
+        scoring_metric: str,
+        early_stopping_rounds: Optional[int],
+        tuning_cv_splits: int,
+        tuning_n_iter: int,
+        trial_number: int,
+    ) -> float:
+        fold_scores = []
+
+        for fold_idx, (train_idx, val_idx) in enumerate(
+            cv.split(X_tune, Y_tune, groups=group_tune),
+            start=1,
+        ):
+            X_fold_train = X_tune[train_idx]
+            Y_fold_train = Y_tune[train_idx]
+            X_fold_val = X_tune[val_idx]
+            Y_fold_val = Y_tune[val_idx]
+            groups_fold_val = group_tune[val_idx]
+
+            estimator = clone(self.model)
+            estimator.set_params(**params)
+
+            self._fit_estimator_with_optional_early_stopping(
+                estimator,
+                X_fold_train,
+                Y_fold_train,
+                X_fold_val,
+                Y_fold_val,
+                early_stopping_rounds=early_stopping_rounds,
+            )
+
+            y_true_patient, y_score_patient, _ = self.build_patient_level_arrays(
+                X_fold_val,
+                Y_fold_val,
+                groups_fold_val,
+                consecutive_windows,
+                estimator=estimator,
+            )
+
+            fold_score = compute_patient_level_score(
+                y_true_patient,
+                y_score_patient,
+                scoring_metric,
+            )
+            if fold_score is None:
+                continue
+
+            fold_scores.append(fold_score)
+            print(
+                f"Trial {trial_number}/{tuning_n_iter} | "
+                f"fold {fold_idx}/{tuning_cv_splits} | score={fold_score:.6f}"
+            )
+
+        if len(fold_scores) == 0:
+            return -1.0
+        return float(np.mean(fold_scores))
+
+    def hyperparameter_tuning(
+        self,
+        X_train: np.ndarray,
+        Y_train: np.ndarray,
+        group_patient_ids_train: np.ndarray,
+        param_space: Dict[str, Any],
+        sample_fraction: float = 0.5,
+        tuning_cv_splits: int = 5,
+        tuning_n_iter: int = 50,
+        tuning_n_jobs: int = 1,
+        random_state: int = 42,
+        consecutive_windows: int = 3,
+        scoring_metric: str = "average_precision",
+        early_stopping_rounds: Optional[int] = 50,
+    ) -> Tuple[Any, Dict[str, Any], float]:
+    
+        print("Starting hyperparameter tuning...\n")
+
+        validate_param_space(param_space)
+
+        cv = StratifiedGroupKFold(
+        n_splits=tuning_cv_splits, 
+        shuffle=True, 
+        random_state=random_state
+        )
+
+        X_tune, Y_tune, group_tune = self._subsample_patient_training_data(
+            X_train,
+            Y_train,
+            group_patient_ids_train,
+            sample_fraction,
+            random_state,
+        )
 
         print("Performing grouped patient-level Bayesian search with Optuna...\n")
 
         def objective(trial: optuna.trial.Trial) -> float:
-            params = self._suggest_params_from_trial(trial, param_space)
-            fold_scores = []
-            for fold_idx, (train_idx, val_idx) in enumerate(cv.split(X_tune, Y_tune, groups=group_tune), start=1):
-                X_fold_train = X_tune[train_idx]
-                Y_fold_train = Y_tune[train_idx]
-                X_fold_val = X_tune[val_idx]
-                Y_fold_val = Y_tune[val_idx]
-                groups_fold_val = group_tune[val_idx]
-
-                estimator = clone(self.model)
-                estimator.set_params(**params)
-
-                self._fit_estimator_with_optional_early_stopping(
-                    estimator,
-                    X_fold_train,
-                    Y_fold_train,
-                    X_fold_val,
-                    Y_fold_val,
-                    early_stopping_rounds=early_stopping_rounds,
-                )
-
-                probs_val = self._positive_probs_from_estimator(estimator, X_fold_val)
-                y_true_patient, y_score_patient = self._build_patient_level_scores_from_probs(
-                    Y_fold_val,
-                    groups_fold_val,
-                    probs_val,
-                    consecutive_windows=consecutive_windows,
-                )
-
-                if np.unique(y_true_patient).size < 2:
-                    continue
-
-                if scoring_metric == "average_precision":
-                    fold_score = float(average_precision_score(y_true_patient, y_score_patient))
-                elif scoring_metric == "roc_auc":
-                    fold_score = float(roc_auc_score(y_true_patient, y_score_patient))
-                else:
-                    raise ValueError(f"Unsupported scoring_metric: {scoring_metric}")
-
-                fold_scores.append(fold_score)
-                print(
-                    f"Trial {trial.number + 1}/{tuning_n_iter} | "
-                    f"fold {fold_idx}/{tuning_cv_splits} | score={fold_score:.6f}"
-                )
-
-            if len(fold_scores) == 0:
-                candidate_score = -1.0
-            else:
-                candidate_score = float(np.mean(fold_scores))
+            params = suggest_params_from_trial(trial, param_space)
+            candidate_score = self._evaluate_tuning_candidate(
+                params=params,
+                cv=cv,
+                X_tune=X_tune,
+                Y_tune=Y_tune,
+                group_tune=group_tune,
+                consecutive_windows=consecutive_windows,
+                scoring_metric=scoring_metric,
+                early_stopping_rounds=early_stopping_rounds,
+                tuning_cv_splits=tuning_cv_splits,
+                tuning_n_iter=tuning_n_iter,
+                trial_number=trial.number + 1,
+            )
 
             print(
                 f"Trial {trial.number + 1}/{tuning_n_iter} params={params} "
@@ -390,7 +362,7 @@ class AbstractMLModel(ABC):
             for rank, idx in enumerate(ranked_indices, start=1):
                 score_file.write(f"{rank},{feature_names[idx]},{importances[idx]:.10f}\n")
 
-    def write_feature_selection_report_to_file(self, feature_names,selected_feature_names: list, removed_feature_names: list, filename: str = "feature_selection_report.txt"):
+    def write_feature_selection_report_to_file(self, feature_names, selected_feature_names: list, removed_feature_names: list, filename: str = "feature_selection_report.txt"):
         feature_importance_dict = self.get_feature_importance(feature_names)
        
         with open(filename, "w", encoding="utf-8") as report_file:
@@ -407,6 +379,7 @@ class AbstractMLModel(ABC):
 
     @abstractmethod
     def train(self, X_train: np.ndarray, Y_train: np.ndarray):
+        # Bootstrapped subsets of data training and use the average 
         pass
 
     @abstractmethod
@@ -477,6 +450,3 @@ class AbstractMLModel(ABC):
 
             print("Patient-level PR AUC Score:")
             print(average_precision_score(y_true_patient, y_score_patient))
-        
-
-    

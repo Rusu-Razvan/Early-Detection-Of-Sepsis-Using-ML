@@ -24,3 +24,6 @@ Y_val_xgb_native_missing.npy
 group_patient_ids_train_xgb_native_missing.npy
 group_patient_ids_test_xgb_native_missing.npy
 group_patient_ids_val_xgb_native_missing.npy
+**/*.npy
+**/*.png
+**/*.txt
