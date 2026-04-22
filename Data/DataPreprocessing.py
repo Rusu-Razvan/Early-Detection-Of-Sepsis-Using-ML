@@ -1,3 +1,4 @@
+from matplotlib.pylab import mean
 import numpy as np
 import pandas as pd
 import os
@@ -12,6 +13,8 @@ IMPOSSIBLE_VALUES = {
     "FiO2": (0.21, 1.0),  # FiO2 should be between room air and pure oxygen
     "HCO3": (0.1, None),    # HCO3 should be positive
 }
+
+MISSINGNESS_COLUMNS = [f for f in FEATURE_COLUMNS if f not in ("Age", "Gender")]
 
 WINDOW_SIZE = 22
 PREDICTION_HORIZON = 18
@@ -81,10 +84,10 @@ class DataPreprocessor:
 
 
 
-    def compute_global_means(self, patients: List[PatientRecord]) -> pd.Series:
+    def compute_global_median(self, patients: List[PatientRecord]) -> pd.Series:
         cleaned_frames = [self.clean_values_before_fill(patient.data) for patient in patients]
         combined = pd.concat(cleaned_frames, ignore_index=True)
-        return combined[FEATURE_COLUMNS].mean()
+        return combined[FEATURE_COLUMNS].median()
 
 
 
@@ -103,7 +106,52 @@ class DataPreprocessor:
             df = df.fillna(global_means)
         return df
 
+    
+    def _compute_missingness_features(self, df: pd.DataFrame) -> pd.DataFrame:
+        """
+        Calculat pe DataFrame-ul RAW, inainte de orice fill.
+        Returneaza doua coloane per feature:
+        - {col}_was_missing  : 1 daca valoarea era NaN, 0 altfel
+        - {col}_hours_since  : ore de la ultima masurare valida (0 daca masurat acum)
+        """
+        result = pd.DataFrame(index=df.index)
+    
+        cols_to_use = [c for c in MISSINGNESS_COLUMNS if c in df.columns]
+    
+        for col in cols_to_use:
+            # Missingness binary flag
+            was_missing = df[col].isna().astype(np.float32)
+            result[f"{col}_was_missing"] = was_missing
+        
+            # Time since last valid measurement (in hours = timesteps pentru dataset-ul tau)
+            hours_since = self._time_since_last_valid(df[col])
+            result[f"{col}_hours_since"] = hours_since.astype(np.float32)
+    
+        return result
 
+    def _time_since_last_valid(self, series: pd.Series) -> pd.Series:
+        """
+        Pentru fiecare timestep, returneaza cate timestep-uri au trecut
+        de la ultima valoare non-NaN.
+        Daca valoarea curenta e valida → 0
+        Daca sunt NaN consecutive → 1, 2, 3, ...
+        La inceputul seriei inainte de prima valoare valida → NaN → umplut cu window_size
+        """
+        result = pd.Series(np.nan, index=series.index, dtype=np.float32)
+        last_valid_pos = -1
+    
+        for i, (idx, val) in enumerate(series.items()):
+            if not pd.isna(val):
+                last_valid_pos = i
+                result.iloc[i] = 0.0
+            else:
+                if last_valid_pos >= 0:
+                    result.iloc[i] = float(i - last_valid_pos)
+                else:
+                    # Nu am vazut inca nicio valoare valida
+                    result.iloc[i] = float(self.window_size)  # valoare sentinel
+    
+        return result
 
 
     def add_clinical_features(self, df: pd.DataFrame) -> pd.DataFrame:
@@ -115,7 +163,7 @@ class DataPreprocessor:
         df["Metabolic"] = df["Lactate"] / df["HCO3"]
         df["Perfusion"] = df["MAP"] / df["HR"]
         df["OxygenRatio"] = df["SaO2"] / df["FiO2"]
-        #add Lactate/Creatinine 
+        df["Lact/Creat"] = df["Lactate"] / df["Creatinine"] 
         return df
                                              
     
@@ -142,10 +190,31 @@ class DataPreprocessor:
         x = np.arange(len(window))
         slope = np.polyfit(x, window, 1)[0]
 
+        half = len(window) // 2
+        first_half_mean = window[:half].mean(axis=0)
+        second_half_mean = window[half:].mean(axis=0)
+    
+        # Rata de deteriorare — diferenta dintre cele doua jumatati
+        # Mai robusta decat slope liniar
+        deterioration_rate = second_half_mean - first_half_mean
+
+        # Coefficient of variation — variabilitate relativa
+        # Util pentru HR, Resp unde variabilitatea relativa conteaza
+        cv = np.divide(std, np.abs(mean) + 1e-8)
+
+        # Time above threshold proxy — cate valori sunt in zona critica
+        # Exemplu: cate masuratori din fereastra au HR > media ferestrei
+        # RF poate invata asta dar e o informatie de distributie utila
+        above_mean_fraction = (window > mean).mean(axis=0)
+
+        #i want to add missigness flag and time_since_last_measurement for each feature
+        
+
         return np.concatenate([
             mean, std, min_, max_, last,
             delta, last_vs_mean, slope,
-            median, iqr, last_vs_max
+            median, iqr, last_vs_max,
+            deterioration_rate, cv, above_mean_fraction
         ])
 
     def get_engineered_feature_names(self) -> List[str]:
@@ -162,14 +231,27 @@ class DataPreprocessor:
             "median",
             "iqr",
             "last_vs_max",
+            "deterioration_rate",
+            "cv",
+            "above_mean_fraction",
         ]
-        return [f"{feature}_{agg}" for agg in aggregations for feature in base_features]
+
+        names = [f"{feat}_{agg}" for agg in aggregations for feat in base_features]
+
+        miss_cols = [c for c in MISSINGNESS_COLUMNS if c in FEATURE_COLUMNS]
+
+        for col in miss_cols:
+            names.append(f"{col}_missing_fraction")
+            names.append(f"{col}_max_gap")
+            names.append(f"{col}_last_gap")
+    
+        return names
 
 
     def create_windows(
         self,
         patients: List[PatientRecord],
-        global_means: Optional[pd.Series] = None,
+        global_median: Optional[pd.Series] = None,
     ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
 
         print("Creating windows for patients.\n")
@@ -181,20 +263,27 @@ class DataPreprocessor:
         excluded_onset_too_early = 0
         patients_with_windows = 0
 
-        
+
 
         for patient in patients:
 
             # print(f"Processing patient {patient.patient_id} ")
 
             df = patient.data.copy()
-            df = self.fill_missing_values(df, global_means)
+
+            missingness_df = self._compute_missingness_features(df)
+
+            df = self.fill_missing_values(df, global_median)
 
             df = self.add_clinical_features(df)
             df = df.replace([np.inf, -np.inf], np.nan)
 
-            features = df[FEATURE_COLUMNS + CLINICAL_FEATURES].to_numpy()
+            features_raw = df[FEATURE_COLUMNS + CLINICAL_FEATURES].to_numpy()
+            features_miss = missingness_df.to_numpy()
+            features = np.concatenate([features_raw, features_miss], axis=1)
             labels = df["SepsisLabel"].to_numpy()
+
+            n_raw = len(FEATURE_COLUMNS + CLINICAL_FEATURES)
 
             n = len(features)
             onset_indices = np.where(labels == 1)[0]
@@ -228,6 +317,8 @@ class DataPreprocessor:
 
             effective_window_size = self.window_size
 
+            
+
             for start in range(n - effective_window_size + 1):
 
                 # Keep only pre-onset windows for true early prediction.
@@ -243,9 +334,13 @@ class DataPreprocessor:
                 
                 window = features[start:start + effective_window_size]
 
-                aggregated = self.compute_features_for_window(window)
-
-
+                window_raw  = window[:, :n_raw]   # raw + clinical features
+                window_miss = window[:, n_raw:]   # missingness features
+            
+                aggregated_raw  = self.compute_features_for_window(window_raw)
+                aggregated_miss = self._aggregate_missingness_window(window_miss)
+            
+                aggregated = np.concatenate([aggregated_raw, aggregated_miss])
                 X.append(aggregated)
                 group_patient_ids.append(patient.patient_id)
                 #patient_window_count += 1
@@ -284,6 +379,26 @@ class DataPreprocessor:
             np.array(Y, dtype=np.int8),
             np.array(group_patient_ids)
         )
+
+    def _aggregate_missingness_window(self, miss_window: np.ndarray) -> np.ndarray:
+        """
+        miss_window shape: (window_size, n_miss_cols * 2)
+        Columns alternate: was_missing_0, hours_since_0, was_missing_1, hours_since_1, ...
+        """
+        n_pairs = miss_window.shape[1] // 2
+        results = []
+    
+        for i in range(n_pairs):
+            was_missing_col = miss_window[:, i * 2]
+            hours_since_col = miss_window[:, i * 2 + 1]
+        
+            missing_fraction = was_missing_col.mean()      # fraction of window that was missing
+            max_gap          = hours_since_col.max()        # longest gap in window
+            last_gap         = hours_since_col[-1]          # gap at end of window
+        
+            results.extend([missing_fraction, max_gap, last_gap])
+    
+        return np.array(results, dtype=np.float32)
 
 '''
 

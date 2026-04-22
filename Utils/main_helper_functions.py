@@ -67,10 +67,10 @@ def create_and_load_model_data( data_dir, process = DataPreprocessor()) -> Tuple
 
         print("Split the patients into train/val/test (70/15/15)\n")
 
-        global_means = process.compute_global_means(train_patients)
+        global_means = process.compute_global_median(train_patients)
 
-        print("Computed global means\n")
-        print(f"Global means:\n{global_means}\n")
+        print("Computed global median\n")
+        print(f"Global median:\n{global_means}\n")
 
         X_train, Y_train, group_patient_ids_train = process.create_windows(train_patients, global_means)
         log_patient_coverage("Train", train_patients, group_patient_ids_train)
@@ -101,8 +101,8 @@ def create_and_load_model_data( data_dir, process = DataPreprocessor()) -> Tuple
 
     return X_train, Y_train, X_val, Y_val, X_test, Y_test, group_patient_ids_train, group_patient_ids_val, group_patient_ids_test
 
-def run_xgb_pipeline(
-    label: str,
+def run_ml_pipeline(
+    ml_model,
     X_train: np.ndarray,
     Y_train: np.ndarray,
     X_val: np.ndarray,
@@ -112,51 +112,72 @@ def run_xgb_pipeline(
     group_patient_ids_train: np.ndarray,
     group_patient_ids_val: np.ndarray,
     group_patient_ids_test: np.ndarray,
+    train_model: bool = True,
+    evaluate_model: bool = True,
+    find_optimal_threshold_patient_level: bool = True,
+    find_optimnal_threshold_window_level: bool = False,
+    hyperparameter_tuning: bool = False,
+    hyperparameter_tuning_param_space: dict = None,
+    consecutive_windows_for_evaluation: int = 3,
 ):
+    
+
+    if find_optimal_threshold_patient_level == find_optimnal_threshold_window_level == True:
+        raise ValueError("Exactly one of find_optimal_threshold_patient_level or find_optimnal_threshold_window_level must be True")
+
+    if hyperparameter_tuning is True and train_model is True:
+        raise ValueError("Hyperparameter tuning already trains the model afterwards, so they cannot both be True")
+
+    if hyperparameter_tuning is True and hyperparameter_tuning_param_space is None:
+        raise ValueError("hyperparameter_tuning_param_space must be provided if hyperparameter_tuning is True")
+
+    if isinstance(ml_model, RandomForestModel):
+        ml_model_name = "Random Forest"
+    elif isinstance(ml_model, XgBoostModel):
+        ml_model_name = "XGBoost"
+    else:
+        ml_model_name = "ML Model"
     print(f"\n{'=' * 90}")
-    print(f"XGBoost experiment: {label}")
+    print(f" Running {ml_model_name} pipeline")
     print(f"{'=' * 90}\n")
 
-    positive_count = int(np.count_nonzero(Y_train))
-    negative_count = int(len(Y_train) - positive_count)
-    if positive_count == 0:
-        raise ValueError(f"Y_train has no positive labels for '{label}'; cannot compute scale_pos_weight")
-    scale_pos_weight = negative_count / positive_count
+    
 
-    xgb = XgBoostModel(
-        scale_pos_weight=scale_pos_weight
-    )
+    if hyperparameter_tuning is True:
+        print(f"Starting hyperparameter tuning for {ml_model_name}...\n")
+        best_xgb, best_params, best_pr_auc_score = ml_model.hyperparameter_tuning(
+            X_train,
+            Y_train,
+            group_patient_ids_train,
+            hyperparameter_tuning_param_space,
+            sample_fraction=0.5,
+            tuning_cv_splits=3,
+            tuning_n_iter=15,
+            consecutive_windows=consecutive_windows_for_evaluation,
+            scoring_metric="average_precision",
+            early_stopping_rounds=50,
+        )
+        ml_model.model = best_xgb
+        print(f"Best hyperparameters for {ml_model_name}:\n{best_params}\n")
+        print(f"Best PR AUC Score from tuning {ml_model_name}:\n{best_pr_auc_score}\n")
+    
+    if train_model is True:
+        print(f"Training {ml_model_name}...\n")
+        ml_model.train(X_train, Y_train)
 
-    xgb_param_space = {
-        "n_estimators": (100, 500),
-        "max_depth": (3, 10),
-        "learning_rate": (0.01, 0.3),
-        "colsample_bytree": (0.5, 1.0),
-        "subsample": (0.5, 1.0),
-        "min_child_weight": (1, 10),
-        "gamma": (0.0, 5.0),
-        "reg_alpha": (0.0, 5.0),
-        "reg_lambda": (0.5, 10.0),
-    }
 
-    best_xgb, best_params, best_pr_auc_score = xgb.hyperparameter_tuning(
-        X_train,
-        Y_train,
-        group_patient_ids_train,
-        xgb_param_space,
-        sample_fraction=0.5,
-        tuning_cv_splits=3,
-        tuning_n_iter=15,
-        consecutive_windows=3,
-        scoring_metric="average_precision",
-        early_stopping_rounds=50,
-    )
-    xgb.model = best_xgb
-    print(f"Best hyperparameters for XGBoost ({label}):\n{best_params}\n")
-    print(f"Best PR AUC Score from tuning XGBoost ({label}): {best_pr_auc_score}\n")
+    if find_optimal_threshold_patient_level is True:
+        print(f"Finding optimal patient-level threshold for {ml_model_name} with target recall \n")
+        ml_model.threshold = ml_model.find_optimal_threshold_patient_level(
+            X_val, Y_val, group_patient_ids_val, consecutive_windows=consecutive_windows_for_evaluation, target_recall=0.80
+        )
 
-    xgb.threshold = xgb.find_optimal_threshold_patient_level(
-        X_val, Y_val, group_patient_ids_val, consecutive_windows=3, target_recall=0.80
-    )
-    print(f"XGBoost evaluation with 3 consecutive windows alert rule ({label}):\n")
-    xgb.evaluate(X_test, Y_test, group_patient_ids_test, consecutive_windows=3)
+    if find_optimnal_threshold_window_level is True:
+        print(f"Finding optimal window-level threshold for {ml_model_name} with target recall \n")
+        ml_model.threshold = ml_model.find_optimal_threshold_window_level(
+            X_val, Y_val, target_recall=0.80
+        )
+
+    if evaluate_model is True:
+        print(f"{ml_model_name} evaluation with {consecutive_windows_for_evaluation} consecutive windows alert rule:\n")
+        ml_model.evaluate(X_test, Y_test, group_patient_ids_test, consecutive_windows=consecutive_windows_for_evaluation)

@@ -1,7 +1,7 @@
 from Data.DataPreprocessing import DataPreprocessor
 from MachineLearning.RandomForestModel import RandomForestModel
 from MachineLearning.XGBoostModel import XgBoostModel
-from Utils.loading_data_main_helper import create_and_load_model_data
+from Utils.main_helper_functions import create_and_load_model_data, run_ml_pipeline
 from Utils.interpretability import generate_shap_interpretability_artifacts
 import os
 import numpy as np
@@ -9,8 +9,8 @@ import numpy as np
 
 
 def main():
-    RUN_RF_MODEL = True
-    RUN_XGB_MODEL = True
+    RUN_RF_SHAP = False
+    RUN_XGB_SHAP = True
 
     # SHAP artifact control:
     # - REBUILD_RF_SHAP=True: create new version; False: load from existing version
@@ -48,31 +48,29 @@ def main():
     positive_count = int(np.count_nonzero(Y_train))
     negative_count = int(len(Y_train) - positive_count)
     if positive_count == 0:
-        raise ValueError(f"Y_train has no positive labels '; cannot compute scale_pos_weight")
+        raise ValueError(f"Y_train has no positive labels; cannot compute scale_pos_weight")
     scale_pos_weight = negative_count / positive_count
 
     xgb = XgBoostModel(
         scale_pos_weight=scale_pos_weight
     )
 
+    xgb_param_space = {
+        "n_estimators": (100, 500),
+        "max_depth": (3, 10),
+        "learning_rate": (0.01, 0.3),
+        "colsample_bytree": (0.5, 1.0),
+        "subsample": (0.5, 1.0),
+        "min_child_weight": (1, 10),
+        "gamma": (0.0, 5.0),
+        "reg_alpha": (0.0, 5.0),
+        "reg_lambda": (0.5, 10.0),
+    }
+
   
     feature_names = process.get_engineered_feature_names()
-
-    if RUN_RF_MODEL:
-        rf.train(X_train, Y_train)
-        rf.threshold = rf.find_optimal_threshold_patient_level(
-            X_val,
-            Y_val,
-            group_patient_ids_val,
-            consecutive_windows=1,
-            target_recall=0.80,
-        )
-        print("\n" + "=" * 90)
-        print("RandomForest baseline (imputed data)")
-        print("=" * 90 + "\n")
-        print("Evaluation with 3 consecutive windows alert rule:\n")
-        rf.evaluate(X_test, Y_test, group_patient_ids_test, consecutive_windows=1)
-        '''
+    '''
+    if RUN_RF_SHAP:       
         rf_artifacts = generate_shap_interpretability_artifacts(
             model=rf,
             X_train=X_train,
@@ -90,23 +88,8 @@ def main():
         print("Random Forest SHAP artifacts:")
         for key, value in rf_artifacts.items():
             print(f"  {key}: {value}")
-        '''
-    if RUN_XGB_MODEL:
-        xgb.train(X_train, Y_train)
-        xgb.threshold = xgb.find_optimal_threshold_patient_level(
-            X_val,
-            Y_val,
-            group_patient_ids_val,
-            consecutive_windows=3,
-            target_recall=0.80,
-        )
-        print("\n" + "=" * 90)
-        print("XGBoost baseline (imputed data)")
-        print("=" * 90 + "\n")
-        print("Evaluation with 3 consecutive windows alert rule:\n")
-        xgb.evaluate(X_test, Y_test, group_patient_ids_test, consecutive_windows=1)
-
-        '''
+        
+    if RUN_XGB_SHAP:
         xgb_artifacts = generate_shap_interpretability_artifacts(
             model=xgb,
             X_train=X_train,
@@ -124,7 +107,103 @@ def main():
         print("XGBoost SHAP artifacts:")
         for key, value in xgb_artifacts.items():
             print(f"  {key}: {value}")
-        '''
+    '''
+
+    xgb_params = xgb.model.get_xgb_params()
+
+    print(f"XGBoost model parameters:\n{xgb_params}\n")
+
+    run_ml_pipeline(
+            ml_model=xgb,
+            X_train=X_train,
+            Y_train=Y_train,
+            X_val=X_val,
+            Y_val=Y_val,
+            X_test=X_test,
+            Y_test=Y_test,
+            group_patient_ids_train=group_patient_ids_train,
+            group_patient_ids_val=group_patient_ids_val,
+            group_patient_ids_test=group_patient_ids_test,
+            train_model=True,
+            evaluate_model=True,
+            find_optimal_threshold_patient_level=True,
+            find_optimnal_threshold_window_level=False,
+            hyperparameter_tuning=False,
+            hyperparameter_tuning_param_space=xgb_param_space,
+            consecutive_windows_for_evaluation=1,
+        )
+
+    run_ml_pipeline(ml_model = xgb,
+             X_train=X_train,
+            Y_train=Y_train,
+            X_val=X_val,
+            Y_val=Y_val,
+            X_test=X_test,
+            Y_test=Y_test,
+            group_patient_ids_train=group_patient_ids_train,
+            group_patient_ids_val=group_patient_ids_val,
+            group_patient_ids_test=group_patient_ids_test,
+            train_model = False,
+            consecutive_windows_for_evaluation=2)
+        
+    run_ml_pipeline(ml_model = xgb,
+             X_train=X_train,
+            Y_train=Y_train,
+            X_val=X_val,
+            Y_val=Y_val,
+            X_test=X_test,
+            Y_test=Y_test,
+            group_patient_ids_train=group_patient_ids_train,
+            group_patient_ids_val=group_patient_ids_val,
+            group_patient_ids_test=group_patient_ids_test,
+            train_model = False,
+            consecutive_windows_for_evaluation=3)
+        
+    run_ml_pipeline(
+            ml_model=rf,
+            X_train=X_train,
+            Y_train=Y_train,
+            X_val=X_val,
+            Y_val=Y_val,
+            X_test=X_test,
+            Y_test=Y_test,
+            group_patient_ids_train=group_patient_ids_train,
+            group_patient_ids_val=group_patient_ids_val,
+            group_patient_ids_test=group_patient_ids_test,
+            train_model=True,
+            evaluate_model=True,
+            find_optimal_threshold_patient_level=True,
+            find_optimnal_threshold_window_level=False,
+            hyperparameter_tuning=False,
+            hyperparameter_tuning_param_space=xgb_param_space,
+            consecutive_windows_for_evaluation=1,
+        )
+
+    run_ml_pipeline(ml_model = rf,
+             X_train=X_train,
+            Y_train=Y_train,
+            X_val=X_val,
+            Y_val=Y_val,
+            X_test=X_test,
+            Y_test=Y_test,
+            group_patient_ids_train=group_patient_ids_train,
+            group_patient_ids_val=group_patient_ids_val,
+            group_patient_ids_test=group_patient_ids_test,
+            train_model = False,
+            consecutive_windows_for_evaluation=2)
+        
+    run_ml_pipeline(ml_model = rf,
+             X_train=X_train,
+            Y_train=Y_train,
+            X_val=X_val,
+            Y_val=Y_val,
+            X_test=X_test,
+            Y_test=Y_test,
+            group_patient_ids_train=group_patient_ids_train,
+            group_patient_ids_val=group_patient_ids_val,
+            group_patient_ids_test=group_patient_ids_test,
+            train_model = False,
+            consecutive_windows_for_evaluation=3)
 
 
 if __name__ == "__main__":
@@ -139,4 +218,5 @@ TO-DO LIST:
 -Adauga metrici: Brier score, ECE, reliability plots, eventaul isotonic/Platt recalibration
 -maybe add PhysioNet challenge evaluation sepsis score 
 -maybe add missingness indicators as features: time since last measurement, is_missing 
+-For shap interpretabilty, save plots for only the top 20, so that the plots are readable and more zoomed-in
 '''
