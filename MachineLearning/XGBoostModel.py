@@ -1,7 +1,7 @@
 from .AbstractMLModelClass import AbstractMLModel
 import numpy as np
 import xgboost as xgb
-from typing import Optional
+from typing import Any, Optional
 
 class XgBoostModel(AbstractMLModel):
     #Changed the default parameters to the ones found with Bayesian optimization with Optuna
@@ -60,10 +60,12 @@ class XgBoostModel(AbstractMLModel):
         Y_test: np.ndarray,
         group_patient_ids_test: Optional[np.ndarray] = None,
         consecutive_windows: int = 1,
+        **kwargs: Any,
     ):
         return super().evaluate(
             X_test,
             Y_test,
             group_patient_ids_test,
             consecutive_windows,
+            **kwargs,
         )

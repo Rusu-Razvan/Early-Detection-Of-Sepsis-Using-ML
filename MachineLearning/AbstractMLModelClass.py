@@ -1,17 +1,83 @@
 from abc import ABC, abstractmethod
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, Optional, Sequence, Tuple
 import inspect
 import numpy as np
 import optuna
+from sklearn.isotonic import IsotonicRegression
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, brier_score_loss, classification_report, confusion_matrix, precision_recall_curve, recall_score, roc_auc_score
 from sklearn.model_selection import StratifiedGroupKFold, train_test_split
 from sklearn.base import clone
 from sklearn.feature_selection import SelectFromModel
 
 from .patient_aggregation import build_patient_level_scores_from_probs
+from .evaluation_enhancements import (
+    bootstrap_metric_ci,
+    compute_expected_calibration_error,
+    compute_physionet_normalized_utility,
+    delong_roc_test,
+    save_reliability_plot,
+)
 from .tuning_utils import compute_patient_level_score, extract_positive_class_probs, suggest_params_from_trial, validate_param_space
 
 class AbstractMLModel(ABC):
+
+    def _fit_probability_calibrator(
+        self,
+        method: str,
+        X_calibration: np.ndarray,
+        Y_calibration: np.ndarray,
+    ):
+        probs_calibration = self._positive_class_probs(X_calibration)
+        y_calibration = np.asarray(Y_calibration).astype(np.int8)
+
+        if np.unique(y_calibration).size < 2:
+            raise ValueError("Calibration requires both classes in Y_calibration")
+
+        method_normalized = method.strip().lower()
+        if method_normalized == "platt":
+            calibrator = LogisticRegression(solver="lbfgs", max_iter=1000)
+            calibrator.fit(probs_calibration.reshape(-1, 1), y_calibration)
+            return ("platt", calibrator)
+
+        if method_normalized == "isotonic":
+            calibrator = IsotonicRegression(out_of_bounds="clip")
+            calibrator.fit(probs_calibration, y_calibration)
+            return ("isotonic", calibrator)
+
+        raise ValueError("calibration_method must be one of: None, 'platt', 'isotonic'")
+
+    def _apply_probability_calibrator(
+        self,
+        probs: np.ndarray,
+        calibrator_tuple,
+    ) -> np.ndarray:
+        method, calibrator = calibrator_tuple
+        probs = np.asarray(probs, dtype=np.float64)
+
+        if method == "platt":
+            calibrated = calibrator.predict_proba(probs.reshape(-1, 1))[:, 1]
+            return np.clip(calibrated.astype(np.float64), 0.0, 1.0)
+
+        if method == "isotonic":
+            calibrated = calibrator.predict(probs)
+            return np.clip(np.asarray(calibrated, dtype=np.float64), 0.0, 1.0)
+
+        raise ValueError(f"Unsupported calibrator method: {method}")
+
+    def _calibrated_threshold(self, threshold: float, calibrator_tuple) -> float:
+        method, calibrator = calibrator_tuple
+        threshold_value = np.asarray([threshold], dtype=np.float64)
+
+        if method == "platt":
+            calibrated_threshold = calibrator.predict_proba(threshold_value.reshape(-1, 1))[0, 1]
+            return float(np.clip(calibrated_threshold, 0.0, 1.0))
+
+        if method == "isotonic":
+            calibrated_threshold = calibrator.predict(threshold_value)[0]
+            return float(np.clip(calibrated_threshold, 0.0, 1.0))
+
+        raise ValueError(f"Unsupported calibrator method: {method}")
 
     def _positive_class_probs(self, X: np.ndarray, estimator=None) -> np.ndarray:
         source = estimator if estimator is not None else self
@@ -410,43 +476,254 @@ class AbstractMLModel(ABC):
         Y_test: np.ndarray,
         group_patient_ids_test: Optional[np.ndarray] = None,
         consecutive_windows: int = 1,
+        model_display_name: Optional[str] = None,
+        show_window_level: bool = True,
+        show_patient_level: bool = True,
+        show_brier_score: bool = True,
+        show_ece: bool = True,
+        ece_bins: int = 15,
+        save_reliability_plots_flag: bool = False,
+        reliability_plots_dir: str = "Results/reliability_plots",
+        reliability_plot_prefix: str = "evaluation",
+        compute_bootstrap_ci_flag: bool = False,
+        bootstrap_metrics: Optional[Sequence[str]] = None,
+        n_bootstrap: int = 1000,
+        confidence_level: float = 0.95,
+        bootstrap_random_state: int = 42,
+        compute_physionet_utility_flag: bool = False,
+        compute_delong_flag: bool = False,
+        delong_reference_probs: Optional[np.ndarray] = None,
+        delong_reference_name: str = "reference_model",
+        calibration_method: Optional[str] = None,
+        X_calibration: Optional[np.ndarray] = None,
+        Y_calibration: Optional[np.ndarray] = None,
     ):
-        
-        #EVALUARE WINDOW-LEVEL
+        if bootstrap_metrics is None:
+            bootstrap_metrics = ("auroc", "auprc", "brier", "ece")
+
+        display_name = model_display_name or self.__class__.__name__
+        safe_display_name = "_".join(display_name.lower().split())
+
         threshold = self.threshold
-        probs = self._positive_class_probs(X_test)
+        raw_probs = self._positive_class_probs(X_test)
+
+        calibrator_tuple = None
+        if calibration_method is not None:
+            if X_calibration is None or Y_calibration is None:
+                raise ValueError("X_calibration and Y_calibration are required when calibration_method is set")
+            calibrator_tuple = self._fit_probability_calibrator(calibration_method, X_calibration, Y_calibration)
+            probs = self._apply_probability_calibrator(raw_probs, calibrator_tuple)
+            threshold = self._calibrated_threshold(threshold, calibrator_tuple)
+        else:
+            probs = raw_probs
+
         y_pred = (probs >= threshold).astype(int)
 
+        results: Dict[str, Any] = {
+            "threshold": float(threshold),
+            "window_level": {},
+            "patient_level": {},
+            "bootstrap_ci": {},
+        }
+
+        if calibrator_tuple is not None:
+            print(f"Applied probability calibration: {calibrator_tuple[0]}")
+            results["calibration_method"] = calibrator_tuple[0]
+
+        metric_fn_map = {
+            "auroc": (lambda yt, ys: roc_auc_score(yt, ys), True),
+            "auprc": (lambda yt, ys: average_precision_score(yt, ys), False),
+            "brier": (lambda yt, ys: brier_score_loss(yt, ys), False),
+            "ece": (lambda yt, ys: compute_expected_calibration_error(yt, ys, n_bins=ece_bins), False),
+        }
+
         print(f"The threshold is set to {threshold}\n")
-        print("Classification Report:")
-        print(classification_report(Y_test, y_pred))
-        print("Confusion Matrix:")
-        print(confusion_matrix(Y_test, y_pred))
-        print("ROC AUC Score:")
-        print(roc_auc_score(Y_test, probs))
-        print("PR AUC Score:")
-        print(average_precision_score(Y_test, probs))
+        if show_window_level:
+            print("Classification Report:")
+            print(classification_report(Y_test, y_pred, zero_division=0))
+            print("Confusion Matrix:")
+            print(confusion_matrix(Y_test, y_pred))
 
-        #EVALUARE PATIENT-LEVEL
-        if group_patient_ids_test is not None:
-            
-            patient_ids = np.unique(group_patient_ids_test)
+            window_metrics: Dict[str, Any] = {
+                "classification_report": classification_report(Y_test, y_pred, output_dict=True, zero_division=0),
+                "confusion_matrix": confusion_matrix(Y_test, y_pred).tolist(),
+                "auprc": float(average_precision_score(Y_test, probs)),
+            }
 
-            y_true_patient, y_score_patient, y_pred_patient = self.build_patient_level_arrays(X_test, Y_test, group_patient_ids_test, consecutive_windows)
+            if np.unique(Y_test).size < 2:
+                print("ROC AUC Score: n/a (single class)")
+                window_metrics["auroc"] = None
+            else:
+                auroc = float(roc_auc_score(Y_test, probs))
+                print("ROC AUC Score:")
+                print(auroc)
+                window_metrics["auroc"] = auroc
+
+            print("PR AUC Score:")
+            print(window_metrics["auprc"])
+
+            if show_brier_score:
+                brier = float(brier_score_loss(Y_test, probs))
+                print("Brier Score:")
+                print(brier)
+                window_metrics["brier"] = brier
+
+            if show_ece:
+                ece = float(compute_expected_calibration_error(Y_test, probs, n_bins=ece_bins))
+                print(f"ECE (bins={ece_bins}):")
+                print(ece)
+                window_metrics["ece"] = ece
+
+            if save_reliability_plots_flag:
+                reliability_path = save_reliability_plot(
+                    y_true=Y_test,
+                    y_prob=probs,
+                    output_path=f"{reliability_plots_dir}/{safe_display_name}_{reliability_plot_prefix}_window_reliability.png",
+                    title=f"{display_name} Window-level Reliability Diagram",
+                    n_bins=ece_bins,
+                )
+                print(f"Saved window-level reliability plot to: {reliability_path}")
+                window_metrics["reliability_plot_path"] = reliability_path
+
+            if compute_bootstrap_ci_flag:
+                window_bootstrap = {}
+                for metric_name in bootstrap_metrics:
+                    metric_key = metric_name.strip().lower()
+                    if metric_key not in metric_fn_map:
+                        continue
+                    metric_fn, require_both_classes = metric_fn_map[metric_key]
+                    ci = bootstrap_metric_ci(
+                        y_true=Y_test,
+                        y_score=probs,
+                        metric_fn=metric_fn,
+                        n_bootstrap=n_bootstrap,
+                        confidence_level=confidence_level,
+                        random_state=bootstrap_random_state,
+                        require_both_classes=require_both_classes,
+                    )
+                    window_bootstrap[metric_key] = ci
+                    print(f"Window-level bootstrap {metric_key} CI: {ci}")
+
+                results["bootstrap_ci"]["window_level"] = window_bootstrap
+
+            if compute_delong_flag:
+                if delong_reference_probs is None:
+                    raise ValueError("delong_reference_probs is required when compute_delong_flag=True")
+                if np.asarray(delong_reference_probs).shape[0] != np.asarray(Y_test).shape[0]:
+                    raise ValueError("delong_reference_probs length must match Y_test length")
+
+                if np.unique(Y_test).size < 2:
+                    print("DeLong test skipped: Y_test has a single class")
+                    window_metrics["delong"] = None
+                else:
+                    delong_result = delong_roc_test(
+                        y_true=Y_test,
+                        pred_a=probs,
+                        pred_b=np.asarray(delong_reference_probs, dtype=np.float64),
+                        confidence_level=confidence_level,
+                    )
+                    print(f"DeLong test against {delong_reference_name}: {delong_result}")
+                    window_metrics["delong"] = delong_result
+
+            results["window_level"] = window_metrics
+
+        if group_patient_ids_test is not None and show_patient_level:
+            group_patient_ids_test = np.asarray(group_patient_ids_test)
+
+            patient_ids, y_true_patient, y_score_patient = build_patient_level_scores_from_probs(
+                Y_test,
+                group_patient_ids_test,
+                probs,
+                consecutive_windows,
+            )
+            y_pred_patient = np.array(
+                [
+                    self._has_consecutive_windows(probs[group_patient_ids_test == pid], threshold, consecutive_windows)
+                    for pid in patient_ids
+                ],
+                dtype=np.int8,
+            )
 
             print("\nPatient-level evaluation:")
             print(f"Patients evaluated: {len(patient_ids)}")
             print(f"Patient alert rule: {consecutive_windows} consecutive windows")
             print("Patient-level Classification Report:")
-            print(classification_report(y_true_patient, y_pred_patient))
+            print(classification_report(y_true_patient, y_pred_patient, zero_division=0))
             print("Patient-level Confusion Matrix:")
             print(confusion_matrix(y_true_patient, y_pred_patient))
 
+            patient_metrics: Dict[str, Any] = {
+                "classification_report": classification_report(y_true_patient, y_pred_patient, output_dict=True, zero_division=0),
+                "confusion_matrix": confusion_matrix(y_true_patient, y_pred_patient).tolist(),
+                "auprc": float(average_precision_score(y_true_patient, y_score_patient)),
+            }
+
             if np.unique(y_true_patient).size < 2:
                 print("Patient-level ROC AUC Score: n/a (single class)")
+                patient_metrics["auroc"] = None
             else:
+                patient_auroc = float(roc_auc_score(y_true_patient, y_score_patient))
                 print("Patient-level ROC AUC Score:")
-                print(roc_auc_score(y_true_patient, y_score_patient))
+                print(patient_auroc)
+                patient_metrics["auroc"] = patient_auroc
 
             print("Patient-level PR AUC Score:")
-            print(average_precision_score(y_true_patient, y_score_patient))
+            print(patient_metrics["auprc"])
+
+            if show_brier_score:
+                patient_brier = float(brier_score_loss(y_true_patient, y_score_patient))
+                print("Patient-level Brier Score:")
+                print(patient_brier)
+                patient_metrics["brier"] = patient_brier
+
+            if show_ece:
+                patient_ece = float(compute_expected_calibration_error(y_true_patient, y_score_patient, n_bins=ece_bins))
+                print(f"Patient-level ECE (bins={ece_bins}):")
+                print(patient_ece)
+                patient_metrics["ece"] = patient_ece
+
+            if save_reliability_plots_flag:
+                patient_reliability_path = save_reliability_plot(
+                    y_true=y_true_patient,
+                    y_prob=y_score_patient,
+                    output_path=f"{reliability_plots_dir}/{safe_display_name}_{reliability_plot_prefix}_patient_reliability.png",
+                    title=f"{display_name} Patient-level Reliability Diagram",
+                    n_bins=ece_bins,
+                )
+                print(f"Saved patient-level reliability plot to: {patient_reliability_path}")
+                patient_metrics["reliability_plot_path"] = patient_reliability_path
+
+            if compute_bootstrap_ci_flag:
+                patient_bootstrap = {}
+                for metric_name in bootstrap_metrics:
+                    metric_key = metric_name.strip().lower()
+                    if metric_key not in metric_fn_map:
+                        continue
+                    metric_fn, require_both_classes = metric_fn_map[metric_key]
+                    ci = bootstrap_metric_ci(
+                        y_true=y_true_patient,
+                        y_score=y_score_patient,
+                        metric_fn=metric_fn,
+                        n_bootstrap=n_bootstrap,
+                        confidence_level=confidence_level,
+                        random_state=bootstrap_random_state,
+                        require_both_classes=require_both_classes,
+                    )
+                    patient_bootstrap[metric_key] = ci
+                    print(f"Patient-level bootstrap {metric_key} CI: {ci}")
+
+                results["bootstrap_ci"]["patient_level"] = patient_bootstrap
+
+            if compute_physionet_utility_flag:
+                physionet_utility = compute_physionet_normalized_utility(
+                    y_true=Y_test,
+                    y_pred=y_pred,
+                    group_patient_ids=group_patient_ids_test,
+                )
+                print("PhysioNet normalized utility:")
+                print(physionet_utility)
+                patient_metrics["physionet_normalized_utility"] = physionet_utility
+
+            results["patient_level"] = patient_metrics
+
+        return results

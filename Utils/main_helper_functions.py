@@ -4,7 +4,7 @@ from MachineLearning.RandomForestModel import RandomForestModel
 from MachineLearning.XGBoostModel import XgBoostModel
 import os
 import numpy as np
-from typing import Tuple
+from typing import Optional, Tuple
 
 
 precomputed_files = [
@@ -119,6 +119,7 @@ def run_ml_pipeline(
     hyperparameter_tuning: bool = False,
     hyperparameter_tuning_param_space: dict = None,
     consecutive_windows_for_evaluation: int = 3,
+    evaluate_kwargs: Optional[dict] = None,
 ):
     
 
@@ -179,5 +180,17 @@ def run_ml_pipeline(
         )
 
     if evaluate_model is True:
+        evaluate_kwargs = dict(evaluate_kwargs or {})
+        evaluate_kwargs.setdefault("model_display_name", ml_model_name)
+
+        if "reliability_plot_prefix" not in evaluate_kwargs:
+            evaluate_kwargs["reliability_plot_prefix"] = "calibrated_eval"
+
         print(f"{ml_model_name} evaluation with {consecutive_windows_for_evaluation} consecutive windows alert rule:\n")
-        ml_model.evaluate(X_test, Y_test, group_patient_ids_test, consecutive_windows=consecutive_windows_for_evaluation)
+        ml_model.evaluate(
+            X_test,
+            Y_test,
+            group_patient_ids_test,
+            consecutive_windows=consecutive_windows_for_evaluation,
+            **evaluate_kwargs,
+        )

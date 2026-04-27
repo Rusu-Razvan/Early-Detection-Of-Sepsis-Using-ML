@@ -1,6 +1,7 @@
 from Data.DataPreprocessing import DataPreprocessor
 from MachineLearning.RandomForestModel import RandomForestModel
 from MachineLearning.XGBoostModel import XgBoostModel
+from MachineLearning.evaluation_enhancements import delong_roc_test
 from Utils.main_helper_functions import create_and_load_model_data, run_ml_pipeline
 from Utils.interpretability import generate_shap_interpretability_artifacts
 import os
@@ -26,6 +27,9 @@ def main():
     XGB_SHAP_VERSION = None  # Set to e.g. "Version_2" to load specific version
     XGB_SHAP_CHANGE_NOTES = "Initial build or changed training data/features for XGBoost."
     XGB_MAX_EXPLAIN_SAMPLES = None
+    SHAP_TOP_N_FEATURES = 20
+
+    RUN_DELONG_COMPARISON = True
 
     data_dir = os.path.dirname(os.path.abspath(__file__))
     results_dir = os.path.join(data_dir, "Results")
@@ -44,6 +48,13 @@ def main():
         max_features = 'log2',
         random_state = 42
         )
+
+    rf_param_space = {
+        "n_estimators": (100, 500),
+        "max_depth": (3, 50),
+        "min_samples_split": (2, 20),
+        "min_samples_leaf": (1, 20),
+    }
 
     positive_count = int(np.count_nonzero(Y_train))
     negative_count = int(len(Y_train) - positive_count)
@@ -67,7 +78,29 @@ def main():
         "reg_lambda": (0.5, 10.0),
     }
 
-  
+    evaluation_flags = {
+        "show_window_level": True,
+        "show_patient_level": True,
+        "show_brier_score": True,
+        "show_ece": True,
+        "ece_bins": 15,
+        "save_reliability_plots_flag": True,
+        "reliability_plots_dir": os.path.join(results_dir, "reliability_plots"),
+        "reliability_plot_prefix": "calibrated_eval",
+        "compute_bootstrap_ci_flag": True,
+        "bootstrap_metrics": ("auroc", "auprc", "brier", "ece"),
+        "n_bootstrap": 1000,
+        "confidence_level": 0.95,
+        "bootstrap_random_state": 42,
+        "compute_physionet_utility_flag": True,
+        # DeLong is run once after both models finish, in the orchestration block below.
+        "compute_delong_flag": False,
+        # Calibration is fitted on the validation split and applied on test probabilities.
+        "calibration_method": "isotonic",
+        "X_calibration": X_val,
+        "Y_calibration": Y_val,
+    }
+
     feature_names = process.get_engineered_feature_names()
     '''
     if RUN_RF_SHAP:       
@@ -84,6 +117,7 @@ def main():
             version_notes=RF_SHAP_CHANGE_NOTES,
             beeswarm_clip_percentiles=(5.0, 95.0),
             max_explain_samples=RF_MAX_EXPLAIN_SAMPLES,
+            top_n_features=SHAP_TOP_N_FEATURES,
         )
         print("Random Forest SHAP artifacts:")
         for key, value in rf_artifacts.items():
@@ -103,6 +137,7 @@ def main():
             version_notes=XGB_SHAP_CHANGE_NOTES,
             beeswarm_clip_percentiles=(5.0, 95.0),
             max_explain_samples=XGB_MAX_EXPLAIN_SAMPLES,
+            top_n_features=SHAP_TOP_N_FEATURES,
         )
         print("XGBoost SHAP artifacts:")
         for key, value in xgb_artifacts.items():
@@ -130,34 +165,9 @@ def main():
             find_optimnal_threshold_window_level=False,
             hyperparameter_tuning=False,
             hyperparameter_tuning_param_space=xgb_param_space,
-            consecutive_windows_for_evaluation=1,
+            consecutive_windows_for_evaluation=3,
+            evaluate_kwargs=evaluation_flags,
         )
-
-    run_ml_pipeline(ml_model = xgb,
-             X_train=X_train,
-            Y_train=Y_train,
-            X_val=X_val,
-            Y_val=Y_val,
-            X_test=X_test,
-            Y_test=Y_test,
-            group_patient_ids_train=group_patient_ids_train,
-            group_patient_ids_val=group_patient_ids_val,
-            group_patient_ids_test=group_patient_ids_test,
-            train_model = False,
-            consecutive_windows_for_evaluation=2)
-        
-    run_ml_pipeline(ml_model = xgb,
-             X_train=X_train,
-            Y_train=Y_train,
-            X_val=X_val,
-            Y_val=Y_val,
-            X_test=X_test,
-            Y_test=Y_test,
-            group_patient_ids_train=group_patient_ids_train,
-            group_patient_ids_val=group_patient_ids_val,
-            group_patient_ids_test=group_patient_ids_test,
-            train_model = False,
-            consecutive_windows_for_evaluation=3)
         
     run_ml_pipeline(
             ml_model=rf,
@@ -175,35 +185,36 @@ def main():
             find_optimal_threshold_patient_level=True,
             find_optimnal_threshold_window_level=False,
             hyperparameter_tuning=False,
-            hyperparameter_tuning_param_space=xgb_param_space,
-            consecutive_windows_for_evaluation=1,
+            hyperparameter_tuning_param_space=rf_param_space,
+            consecutive_windows_for_evaluation=3,
+            evaluate_kwargs=evaluation_flags,
         )
 
-    run_ml_pipeline(ml_model = rf,
-             X_train=X_train,
-            Y_train=Y_train,
-            X_val=X_val,
-            Y_val=Y_val,
-            X_test=X_test,
-            Y_test=Y_test,
-            group_patient_ids_train=group_patient_ids_train,
-            group_patient_ids_val=group_patient_ids_val,
-            group_patient_ids_test=group_patient_ids_test,
-            train_model = False,
-            consecutive_windows_for_evaluation=2)
-        
-    run_ml_pipeline(ml_model = rf,
-             X_train=X_train,
-            Y_train=Y_train,
-            X_val=X_val,
-            Y_val=Y_val,
-            X_test=X_test,
-            Y_test=Y_test,
-            group_patient_ids_train=group_patient_ids_train,
-            group_patient_ids_val=group_patient_ids_val,
-            group_patient_ids_test=group_patient_ids_test,
-            train_model = False,
-            consecutive_windows_for_evaluation=3)
+    if RUN_DELONG_COMPARISON:
+        print("\nRunning one-shot DeLong comparison between XGBoost and Random Forest...")
+
+        calibration_method = evaluation_flags.get("calibration_method")
+
+        xgb_probs_test = xgb._positive_class_probs(X_test)
+        rf_probs_test = rf._positive_class_probs(X_test)
+
+        # Cache calibrated probabilities for an apples-to-apples AUROC comparison.
+        if calibration_method is not None:
+            xgb_calibrator = xgb._fit_probability_calibrator(calibration_method, X_val, Y_val)
+            rf_calibrator = rf._fit_probability_calibrator(calibration_method, X_val, Y_val)
+            xgb_probs_test = xgb._apply_probability_calibrator(xgb_probs_test, xgb_calibrator)
+            rf_probs_test = rf._apply_probability_calibrator(rf_probs_test, rf_calibrator)
+
+        delong_result = delong_roc_test(
+            y_true=Y_test,
+            pred_a=xgb_probs_test,
+            pred_b=rf_probs_test,
+            confidence_level=float(evaluation_flags.get("confidence_level", 0.95)),
+        )
+        print("DeLong test (A: XGBoost, B: Random Forest):")
+        for key, value in delong_result.items():
+            print(f"  {key}: {value}")
+
 
 
 if __name__ == "__main__":

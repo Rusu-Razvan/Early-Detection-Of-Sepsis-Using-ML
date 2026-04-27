@@ -200,12 +200,15 @@ def generate_shap_interpretability_artifacts(
 	version_notes: Optional[str] = None,
 	beeswarm_clip_percentiles: Optional[Tuple[float, float]] = None,
 	max_explain_samples: Optional[int] = None,
+	top_n_features: int = 20,
 	random_state: int = 42,
 ) -> Dict[str, str]:
 	if X_explain.shape[1] != len(feature_names):
 		raise ValueError(
 			f"feature_names length ({len(feature_names)}) does not match X_explain columns ({X_explain.shape[1]})"
 		)
+	if top_n_features < 1:
+		raise ValueError("top_n_features must be >= 1")
 
 	estimator = _unwrap_estimator(model)
 	X_explain = _limit_explain_instances(
@@ -286,7 +289,8 @@ def generate_shap_interpretability_artifacts(
 
 	beeswarm_path = shap_plots_dir / f"{model_tag}_beeswarm.png"
 	plt.figure(figsize=(12, 7))
-	shap.plots.beeswarm(explanation, show=False, max_display=min(20, X_explain.shape[1]))
+	max_display = min(top_n_features, X_explain.shape[1])
+	shap.plots.beeswarm(explanation, show=False, max_display=max_display)
 	plt.title(f"{model_name} SHAP Beeswarm")
 	plt.tight_layout()
 	plt.savefig(beeswarm_path, dpi=300, bbox_inches="tight")
@@ -295,7 +299,7 @@ def generate_shap_interpretability_artifacts(
 	top_sample_idx = int(np.argmax(np.sum(np.abs(explanation_values), axis=1)))
 	waterfall_path = shap_plots_dir / f"{model_tag}_waterfall_top_sample.png"
 	plt.figure(figsize=(12, 7))
-	shap.plots.waterfall(explanation[top_sample_idx], show=False, max_display=min(20, X_explain.shape[1]))
+	shap.plots.waterfall(explanation[top_sample_idx], show=False, max_display=max_display)
 	plt.title(f"{model_name} SHAP Waterfall (sample {top_sample_idx})")
 	plt.tight_layout()
 	plt.savefig(waterfall_path, dpi=300, bbox_inches="tight")
@@ -324,4 +328,5 @@ def generate_shap_interpretability_artifacts(
 		"used_saved_values": str(can_load_saved),
 		"explainer_used": explainer_used,
 		"explained_instances": str(X_explain.shape[0]),
+		"top_n_features": str(max_display),
 	}
