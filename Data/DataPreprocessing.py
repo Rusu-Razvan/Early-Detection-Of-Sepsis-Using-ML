@@ -165,7 +165,26 @@ class DataPreprocessor:
         df["OxygenRatio"] = df["SaO2"] / df["FiO2"]
         df["Lact/Creat"] = df["Lactate"] / df["Creatinine"] 
         return df
-                                             
+                                              
+    def _build_per_timestep_features(
+        self,
+        df: pd.DataFrame,
+        global_median: Optional[pd.Series],
+    ) -> Tuple[np.ndarray, np.ndarray, int]:
+        missingness_df = self._compute_missingness_features(df)
+
+        df = self.fill_missing_values(df, global_median)
+
+        df = self.add_clinical_features(df)
+        df = df.replace([np.inf, -np.inf], np.nan)
+
+        features_raw = df[FEATURE_COLUMNS + CLINICAL_FEATURES].to_numpy()
+        features_miss = missingness_df.to_numpy()
+        features = np.concatenate([features_raw, features_miss], axis=1)
+        labels = df["SepsisLabel"].to_numpy()
+
+        n_raw = len(FEATURE_COLUMNS + CLINICAL_FEATURES)
+        return features, labels, n_raw
     
 
     def compute_features_for_window(self, window: np.ndarray) -> np.ndarray:
@@ -271,19 +290,7 @@ class DataPreprocessor:
 
             df = patient.data.copy()
 
-            missingness_df = self._compute_missingness_features(df)
-
-            df = self.fill_missing_values(df, global_median)
-
-            df = self.add_clinical_features(df)
-            df = df.replace([np.inf, -np.inf], np.nan)
-
-            features_raw = df[FEATURE_COLUMNS + CLINICAL_FEATURES].to_numpy()
-            features_miss = missingness_df.to_numpy()
-            features = np.concatenate([features_raw, features_miss], axis=1)
-            labels = df["SepsisLabel"].to_numpy()
-
-            n_raw = len(FEATURE_COLUMNS + CLINICAL_FEATURES)
+            features, labels, n_raw = self._build_per_timestep_features(df, global_median)
 
             n = len(features)
             onset_indices = np.where(labels == 1)[0]
@@ -376,6 +383,50 @@ class DataPreprocessor:
         '''
         return (
             np.array(X, dtype=np.float32),
+            np.array(Y, dtype=np.int8),
+            np.array(group_patient_ids)
+        )
+
+    def create_sequence_windows(
+        self,
+        patients: List[PatientRecord],
+        global_median: Optional[pd.Series] = None,
+    ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+
+        print("Creating sequence windows for patients.\n")
+
+        X_seq = []
+        Y = []
+        group_patient_ids = []
+
+        for patient in patients:
+            df = patient.data.copy()
+            features, labels, _ = self._build_per_timestep_features(df, global_median)
+
+            n = len(features)
+            onset_indices = np.where(labels == 1)[0]
+            first_onset = int(onset_indices[0]) if len(onset_indices) > 0 else None
+
+            if n < self.window_size:
+                continue
+
+            for start in range(n - self.window_size + 1):
+                end = start + self.window_size - 1
+                if first_onset is not None and end >= first_onset:
+                    break
+
+                window = features[start:start + self.window_size]
+                X_seq.append(window)
+                group_patient_ids.append(patient.patient_id)
+
+                if first_onset is not None:
+                    window_labels = labels[end:end + self.prediction_horizon]
+                    Y.append(int(np.any(window_labels == 1)))
+                else:
+                    Y.append(0)
+
+        return (
+            np.array(X_seq, dtype=np.float32),
             np.array(Y, dtype=np.int8),
             np.array(group_patient_ids)
         )

@@ -19,6 +19,19 @@ precomputed_files = [
         "group_patient_ids_test.npy"
     ]
 
+precomputed_seq_files = [
+        "X_seq_train.npy",
+        "Y_seq_train.npy",
+        "X_seq_val.npy",
+        "Y_seq_val.npy",
+        "X_seq_test.npy",
+        "Y_seq_test.npy",
+        "group_patient_ids_seq_train.npy",
+        "group_patient_ids_seq_val.npy",
+        "group_patient_ids_seq_test.npy",
+        "X_seq_scaler.npz",
+    ]
+
 def log_patient_coverage(split_name: str, input_patients, group_ids: np.ndarray) -> None:
         patients_with_windows = len(np.unique(group_ids))
         excluded_patients = len(input_patients) - patients_with_windows
@@ -100,6 +113,112 @@ def create_and_load_model_data( data_dir, process = DataPreprocessor()) -> Tuple
         print("Created windows, X_test, Y_test with test patients")
 
     return X_train, Y_train, X_val, Y_val, X_test, Y_test, group_patient_ids_train, group_patient_ids_val, group_patient_ids_test
+
+def fit_sequence_standardizer(X_seq_train: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    if X_seq_train.ndim != 3:
+        raise ValueError(f"X_seq_train must be 3D (windows, timesteps, features); got shape {X_seq_train.shape}")
+    mean = X_seq_train.mean(axis=(0, 1), dtype=np.float64)
+    std = X_seq_train.std(axis=(0, 1), dtype=np.float64)
+    std = np.where(std < 1e-8, 1.0, std)
+    return mean.astype(np.float32), std.astype(np.float32)
+
+def apply_sequence_standardizer(
+    X_seq: np.ndarray,
+    mean: np.ndarray,
+    std: np.ndarray,
+) -> np.ndarray:
+    if X_seq.ndim != 3:
+        raise ValueError(f"X_seq must be 3D (windows, timesteps, features); got shape {X_seq.shape}")
+    return ((X_seq - mean) / std).astype(np.float32, copy=False)
+
+def create_and_load_sequence_data(
+    data_dir,
+    process = DataPreprocessor(),
+) -> Tuple[
+    np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray,
+    np.ndarray, np.ndarray, np.ndarray, Tuple[np.ndarray, np.ndarray]
+]:
+    path = os.path.join(data_dir, "Data", "Dataset.csv")
+
+    if all(os.path.exists(path) for path in precomputed_seq_files):
+        print("Loading precomputed sequence data\n")
+        X_seq_train = np.load("X_seq_train.npy").astype(np.float32, copy=False)
+        Y_seq_train = np.load("Y_seq_train.npy")
+        X_seq_val = np.load("X_seq_val.npy").astype(np.float32, copy=False)
+        Y_seq_val = np.load("Y_seq_val.npy")
+        X_seq_test = np.load("X_seq_test.npy").astype(np.float32, copy=False)
+        Y_seq_test = np.load("Y_seq_test.npy")
+        group_patient_ids_seq_train = np.load("group_patient_ids_seq_train.npy")
+        group_patient_ids_seq_val = np.load("group_patient_ids_seq_val.npy")
+        group_patient_ids_seq_test = np.load("group_patient_ids_seq_test.npy")
+
+        scaler_path = "X_seq_scaler.npz"
+        if os.path.exists(scaler_path):
+            scaler_data = np.load(scaler_path)
+            mean = scaler_data["mean"].astype(np.float32, copy=False)
+            std = scaler_data["std"].astype(np.float32, copy=False)
+        else:
+            mean, std = fit_sequence_standardizer(X_seq_train)
+            np.savez(scaler_path, mean=mean, std=std)
+
+        print("Loaded precomputed sequence data\n")
+    else:
+        print("Computing sequence data\n")
+
+        loader = DataLoader(path)
+        patients = loader.load_all_patients()
+
+        print(f"Loaded {len(patients)} patients.\n")
+
+        train_patients, val_patients, test_patients = process.split_patients_train_val_test(
+            patients,
+            train_size=0.70,
+            val_size=0.15,
+            test_size=0.15,
+            random_state=42,
+        )
+
+        print("Split the patients into train/val/test (70/15/15)\n")
+
+        global_median = process.compute_global_median(train_patients)
+        print("Computed global median\n")
+
+        X_seq_train, Y_seq_train, group_patient_ids_seq_train = process.create_sequence_windows(
+            train_patients,
+            global_median,
+        )
+        np.save("X_seq_train.npy", X_seq_train)
+        np.save("Y_seq_train.npy", Y_seq_train)
+        np.save("group_patient_ids_seq_train.npy", group_patient_ids_seq_train)
+
+        X_seq_val, Y_seq_val, group_patient_ids_seq_val = process.create_sequence_windows(
+            val_patients,
+            global_median,
+        )
+        np.save("X_seq_val.npy", X_seq_val)
+        np.save("Y_seq_val.npy", Y_seq_val)
+        np.save("group_patient_ids_seq_val.npy", group_patient_ids_seq_val)
+
+        X_seq_test, Y_seq_test, group_patient_ids_seq_test = process.create_sequence_windows(
+            test_patients,
+            global_median,
+        )
+        np.save("X_seq_test.npy", X_seq_test)
+        np.save("Y_seq_test.npy", Y_seq_test)
+        np.save("group_patient_ids_seq_test.npy", group_patient_ids_seq_test)
+
+        mean, std = fit_sequence_standardizer(X_seq_train)
+        np.savez("X_seq_scaler.npz", mean=mean, std=std)
+
+    return (
+        X_seq_train, Y_seq_train,
+        X_seq_val, Y_seq_val,
+        X_seq_test, Y_seq_test,
+        group_patient_ids_seq_train,
+        group_patient_ids_seq_val,
+        group_patient_ids_seq_test,
+        (mean, std),
+    )
 
 def run_ml_pipeline(
     ml_model,

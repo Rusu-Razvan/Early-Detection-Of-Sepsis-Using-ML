@@ -12,7 +12,37 @@ import numpy as np
 def main():
     RUN_RF_SHAP = False
     RUN_XGB_SHAP = True
+    RUN_UNET = True
+    RUN_UNET_EMBEDDINGS = True
 
+    UNET_VARIANTS = {
+        "baseline": {},
+        "focal_sampler": {
+            "loss_type": "focal",
+            "focal_alpha": 0.25,
+            "focal_gamma": 2.0,
+            "use_weighted_sampler": True,
+        },
+        "residual_dilated": {
+            "use_residual": True,
+            "dilation_growth": 2,
+            "block_dropout": 0.1,
+        },
+        "ensemble": {
+            "loss_type": "focal",
+            "focal_alpha": 0.25,
+            "focal_gamma": 2.0,
+            "use_weighted_sampler": True,
+            "use_residual": True,
+            "dilation_growth": 2,
+            "block_dropout": 0.1,
+            "train_embedding_models": True,
+            "ensemble_with_xgb": True,
+            "ensemble_weight_unet": 0.5,
+        },
+    }
+    #UNET_VARIANTS_TO_RUN = ("baseline", "focal_sampler", "residual_dilated", "ensemble")
+    UNET_VARIANTS_TO_RUN = ("ensemble",)
     # SHAP artifact control:
     # - REBUILD_RF_SHAP=True: create new version; False: load from existing version
     # - RF_SHAP_VERSION: which version to load (None = use latest version)
@@ -189,6 +219,32 @@ def main():
             consecutive_windows_for_evaluation=3,
             evaluate_kwargs=evaluation_flags,
         )
+
+    if RUN_UNET:
+        from DeepLearning.train_unet import run_unet_pipeline
+        unet_eval_flags = dict(evaluation_flags)
+
+        for variant_name in UNET_VARIANTS_TO_RUN:
+            if variant_name not in UNET_VARIANTS:
+                raise ValueError(f"Unknown U-Net variant: {variant_name}")
+
+            variant_config = dict(UNET_VARIANTS[variant_name])
+            variant_config.setdefault("train_embedding_models", RUN_UNET_EMBEDDINGS)
+
+            run_unet_pipeline(
+                data_dir=data_dir,
+                evaluation_flags=unet_eval_flags,
+                consecutive_windows=3,
+                epochs=40,
+                batch_size=256,
+                lr=1e-3,
+                patience=6,
+                base_channels=32,
+                depth=3,
+                dropout=0.1,
+                run_tag=variant_name,
+                **variant_config,
+            )
 
     if RUN_DELONG_COMPARISON:
         print("\nRunning one-shot DeLong comparison between XGBoost and Random Forest...")
