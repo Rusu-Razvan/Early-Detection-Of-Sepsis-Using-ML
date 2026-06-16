@@ -247,6 +247,41 @@ class DataPreprocessor:
     
         return names
 
+    def get_sequence_feature_names(self) -> List[str]:
+        base_features = FEATURE_COLUMNS + CLINICAL_FEATURES
+        names = list(base_features)
+
+        for col in MISSINGNESS_COLUMNS:
+            names.append(f"{col}_was_missing")
+            names.append(f"{col}_hours_since")
+
+        return names
+
+    def _prepare_patient_time_series_features(
+        self,
+        df: pd.DataFrame,
+        global_median: Optional[pd.Series] = None,
+        replace_remaining_nan: bool = False,
+    ) -> Tuple[np.ndarray, np.ndarray, int]:
+        raw_df = df.copy()
+        missingness_df = self._compute_missingness_features(raw_df)
+
+        filled_df = self.fill_missing_values(raw_df, global_median)
+        filled_df = self.add_clinical_features(filled_df)
+        filled_df = filled_df.replace([np.inf, -np.inf], np.nan)
+
+        base_features = FEATURE_COLUMNS + CLINICAL_FEATURES
+        features_raw = filled_df[base_features].to_numpy(dtype=np.float32)
+        features_miss = missingness_df.to_numpy(dtype=np.float32)
+        features = np.concatenate([features_raw, features_miss], axis=1)
+        if replace_remaining_nan:
+            features = np.nan_to_num(features, nan=0.0, posinf=0.0, neginf=0.0)
+
+        labels = filled_df["SepsisLabel"].to_numpy(dtype=np.int8)
+        n_raw = len(base_features)
+
+        return features, labels, n_raw
+
 
     def create_windows(
         self,
@@ -269,21 +304,11 @@ class DataPreprocessor:
 
             # print(f"Processing patient {patient.patient_id} ")
 
-            df = patient.data.copy()
-
-            missingness_df = self._compute_missingness_features(df)
-
-            df = self.fill_missing_values(df, global_median)
-
-            df = self.add_clinical_features(df)
-            df = df.replace([np.inf, -np.inf], np.nan)
-
-            features_raw = df[FEATURE_COLUMNS + CLINICAL_FEATURES].to_numpy()
-            features_miss = missingness_df.to_numpy()
-            features = np.concatenate([features_raw, features_miss], axis=1)
-            labels = df["SepsisLabel"].to_numpy()
-
-            n_raw = len(FEATURE_COLUMNS + CLINICAL_FEATURES)
+            features, labels, n_raw = self._prepare_patient_time_series_features(
+                patient.data,
+                global_median,
+                replace_remaining_nan=False,
+            )
 
             n = len(features)
             onset_indices = np.where(labels == 1)[0]
@@ -378,6 +403,51 @@ class DataPreprocessor:
             np.array(X, dtype=np.float32),
             np.array(Y, dtype=np.int8),
             np.array(group_patient_ids)
+        )
+
+    def create_sequence_windows(
+        self,
+        patients: List[PatientRecord],
+        global_median: Optional[pd.Series] = None,
+    ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+        print("Creating sequence windows for patients.\n")
+
+        X = []
+        Y = []
+        group_patient_ids = []
+
+        for patient in patients:
+            features, labels, _ = self._prepare_patient_time_series_features(
+                patient.data,
+                global_median,
+                replace_remaining_nan=True,
+            )
+
+            n = len(features)
+            if n < self.window_size:
+                continue
+
+            onset_indices = np.where(labels == 1)[0]
+            first_onset = int(onset_indices[0]) if len(onset_indices) > 0 else None
+
+            for start in range(n - self.window_size + 1):
+                end = start + self.window_size - 1
+                if first_onset is not None and end >= first_onset:
+                    break
+
+                X.append(features[start:start + self.window_size])
+                group_patient_ids.append(patient.patient_id)
+
+                if first_onset is not None:
+                    horizon_labels = labels[end:end + self.prediction_horizon]
+                    Y.append(int(np.any(horizon_labels == 1)))
+                else:
+                    Y.append(0)
+
+        return (
+            np.array(X, dtype=np.float32),
+            np.array(Y, dtype=np.int8),
+            np.array(group_patient_ids),
         )
 
     def _aggregate_missingness_window(self, miss_window: np.ndarray) -> np.ndarray:
