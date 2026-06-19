@@ -29,3 +29,9 @@ group_patient_ids_val_xgb_native_missing.npy
 **/*.pt
 **/*.png
 **/*.txt
+**/*.json
+**/*.pkl
+**/*.csv
+main_fast_unet.py
+shap_only_console.log
+

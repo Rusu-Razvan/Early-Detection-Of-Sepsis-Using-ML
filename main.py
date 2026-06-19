@@ -45,10 +45,6 @@ CONFIG = ExperimentConfig(
     data=DataSettings(
         window_size=22,
         prediction_horizon=18,
-        # Set to False for an ablation run that removes missingness/gap indicators.
-        # This tests whether the model depends on measurement patterns that may
-        # reflect clinical decisions rather than patient physiology.
-        # Results are saved separately from the normal run.
         include_missingness_indicators=False,
         force_recompute_tabular_data=False,
         force_recompute_sequence_data=False,
@@ -119,9 +115,6 @@ CONFIG = ExperimentConfig(
         n_bootstrap=100,
         confidence_level=0.95,
         bootstrap_random_state=42,
-        # The PhysioNet utility requires a time-aligned prediction for every
-        # original hourly label. This project evaluates early windows that stop
-        # before onset, so reporting the official utility here would be misleading.
         compute_physionet_utility=False,
         calibration_method="isotonic",
         consecutive_windows=3,
