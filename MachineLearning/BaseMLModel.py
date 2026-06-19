@@ -1,4 +1,3 @@
-from abc import ABC, abstractmethod
 from typing import Any, Dict, Optional, Sequence, Tuple
 import inspect
 import numpy as np
@@ -20,7 +19,7 @@ from .evaluation_enhancements import (
 )
 from .tuning_utils import compute_patient_level_score, extract_positive_class_probs, suggest_params_from_trial, validate_param_space
 
-class AbstractMLModel(ABC):
+class BaseMLModel:
 
     def _fit_probability_calibrator(
         self,
@@ -443,14 +442,20 @@ class AbstractMLModel(ABC):
             for feature_name in removed_feature_names:
                 report_file.write(f"{feature_name}: {feature_importance_dict[feature_name]:.10f}\n")
 
-    @abstractmethod
     def train(self, X_train: np.ndarray, Y_train: np.ndarray):
-        # Bootstrapped subsets of data training and use the average 
-        pass
+        if not hasattr(self, "model"):
+            raise AttributeError(f"{self.__class__.__name__} must define self.model before training")
+        self.model.fit(X_train, Y_train)
 
-    @abstractmethod
     def predict_probabilities(self, X: np.ndarray) -> np.ndarray:
-        pass
+        if not hasattr(self, "model") or not hasattr(self.model, "predict_proba"):
+            raise AttributeError(f"{self.__class__.__name__}.model must expose predict_proba")
+        return self.model.predict_proba(X)
+
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        if not hasattr(self, "model") or not hasattr(self.model, "predict"):
+            raise AttributeError(f"{self.__class__.__name__}.model must expose predict")
+        return self.model.predict(X)
 
     def _has_consecutive_windows(self, probs: np.ndarray, threshold: float, consecutive_windows: int) -> int:
         if consecutive_windows <= 1:

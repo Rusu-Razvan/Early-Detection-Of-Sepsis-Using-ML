@@ -23,9 +23,9 @@ class ConvBlock1D(nn.Module):
         super().__init__()
         padding = kernel_size // 2
         self.conv1 = nn.Conv1d(in_channels, out_channels, kernel_size, padding=padding)
-        self.norm1 = nn.BatchNorm1d(out_channels)
+        self.norm1 = nn.GroupNorm(num_groups=_normalization_groups(out_channels), num_channels=out_channels)
         self.conv2 = nn.Conv1d(out_channels, out_channels, kernel_size, padding=padding)
-        self.norm2 = nn.BatchNorm1d(out_channels)
+        self.norm2 = nn.GroupNorm(num_groups=_normalization_groups(out_channels), num_channels=out_channels)
         self.dropout = nn.Dropout(dropout)
         self.activation = nn.GELU()
         self.residual = (
@@ -44,6 +44,13 @@ class ConvBlock1D(nn.Module):
         x = self.norm2(x)
         x = x + residual
         return self.activation(x)
+
+
+def _normalization_groups(channels: int) -> int:
+    for groups in (8, 4, 2):
+        if channels % groups == 0:
+            return groups
+    return 1
 
 
 class ClinicalUNet1D(nn.Module):
@@ -105,12 +112,12 @@ class ClinicalUNet1D(nn.Module):
             nn.GELU(),
             nn.Conv1d(decoder_context_channels, 1, kernel_size=1),
         )
-        self.classifier = nn.Sequential(
+        self.decision_projection = nn.Sequential(
             nn.Linear(decoder_context_channels + config.embedding_dim, config.embedding_dim),
             nn.GELU(),
             nn.Dropout(config.dropout),
-            nn.Linear(config.embedding_dim, 1),
         )
+        self.output_layer = nn.Linear(config.embedding_dim, 1)
 
     def _to_channels_first(self, x: torch.Tensor) -> torch.Tensor:
         if x.ndim != 3:
@@ -126,14 +133,14 @@ class ClinicalUNet1D(nn.Module):
         x = self._to_channels_first(x)
 
         skips = []
-        for encoder_block in self.encoder_blocks:
+        for block_idx, encoder_block in enumerate(self.encoder_blocks):
             x = encoder_block(x)
             skips.append(x)
-            if x.shape[-1] > 1:
+            if block_idx < len(self.encoder_blocks) - 1 and x.shape[-1] > 1:
                 x = self.pool(x)
 
         bottleneck = self.bottleneck(x)
-        embedding = self._bottleneck_embedding(bottleneck)
+        bottleneck_embedding = self._bottleneck_embedding(bottleneck)
 
         x = bottleneck
         for skip, up_projection, decoder_block in zip(
@@ -150,8 +157,11 @@ class ClinicalUNet1D(nn.Module):
         attention_weights = torch.softmax(attention_logits, dim=-1)
         decoder_context = torch.sum(x * attention_weights, dim=-1)
 
-        logits = self.classifier(torch.cat([decoder_context, embedding], dim=1)).squeeze(1)
+        decision_embedding = self.decision_projection(
+            torch.cat([decoder_context, bottleneck_embedding], dim=1)
+        )
+        logits = self.output_layer(decision_embedding).squeeze(1)
 
         if return_embedding:
-            return logits, embedding
+            return logits, decision_embedding
         return logits

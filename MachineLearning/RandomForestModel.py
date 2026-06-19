@@ -1,14 +1,7 @@
-from .AbstractMLModelClass import AbstractMLModel
+from .BaseMLModel import BaseMLModel
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import classification_report, confusion_matrix, roc_auc_score, roc_curve, average_precision_score, brier_score_loss, recall_score, precision_recall_curve
-from sklearn.model_selection import StratifiedGroupKFold, train_test_split
-from skopt import BayesSearchCV
-from skopt.space import Integer, Categorical
-import numpy as np
-from typing import Optional, Tuple
-from .evaluate_sepsis_score import compute_auc, compute_accuracy_f_measure, compute_prediction_utility
 
-class RandomForestModel(AbstractMLModel):
+class RandomForestModel(BaseMLModel):
 
     def __init__(
         self,
@@ -51,18 +44,9 @@ class RandomForestModel(AbstractMLModel):
                                             bootstrap=self.bootstrap,
                                             criterion=self.criterion,
                                             max_features=self.max_features,
-                                            verbose = 1,
+                                            verbose=0,
                                             n_jobs=-1) #only used when not tuning 
         
         self.target_recall = 0.80
         self.threshold = 0.095
 
-    def train(self, X_train: np.ndarray, Y_train: np.ndarray):
-        self.model.fit(X_train, Y_train)
-
-    def predict_probabilities(self, X: np.ndarray) -> np.ndarray:
-        return self.model.predict_proba(X)
-
-
-
-   

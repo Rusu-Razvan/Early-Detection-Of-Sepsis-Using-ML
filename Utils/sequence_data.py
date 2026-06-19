@@ -1,14 +1,16 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
 from pathlib import Path
 from typing import Tuple
 
 import numpy as np
 
 from Data.DataLoader import DataLoader
-from Data.DataPreprocessing import DataPreprocessor
+from Data.DataPreprocessing import DataPreprocessor, WINDOWING_VERSION
 from Utils.main_helper_functions import log_patient_coverage
+from Utils.model_artifacts import save_preprocessing_artifact
 
 
 SEQUENCE_PRECOMPUTED_FILES = {
@@ -71,6 +73,43 @@ def _all_sequence_files_exist(root: Path) -> bool:
     return all((root / filename).exists() for filename in SEQUENCE_PRECOMPUTED_FILES.values())
 
 
+def _sequence_cache_metadata_path(root: Path) -> Path:
+    return root / "sequence_cache_metadata.json"
+
+
+def _sequence_cache_is_compatible(root: Path, process: DataPreprocessor) -> bool:
+    metadata_path = _sequence_cache_metadata_path(root)
+    if not metadata_path.exists():
+        return False
+
+    try:
+        with metadata_path.open("r", encoding="utf-8") as f:
+            metadata = json.load(f)
+    except (OSError, json.JSONDecodeError):
+        return False
+
+    expected = {
+        "windowing_version": WINDOWING_VERSION,
+        "window_size": process.window_size,
+        "prediction_horizon": process.prediction_horizon,
+        "include_missingness_indicators": process.include_missingness_indicators,
+        "feature_count": len(process.get_sequence_feature_names()),
+    }
+    return all(metadata.get(key) == value for key, value in expected.items())
+
+
+def _save_sequence_cache_metadata(root: Path, process: DataPreprocessor) -> None:
+    metadata = {
+        "windowing_version": WINDOWING_VERSION,
+        "window_size": process.window_size,
+        "prediction_horizon": process.prediction_horizon,
+        "include_missingness_indicators": process.include_missingness_indicators,
+        "feature_count": len(process.get_sequence_feature_names()),
+    }
+    with _sequence_cache_metadata_path(root).open("w", encoding="utf-8") as f:
+        json.dump(metadata, f, indent=2)
+
+
 def _load_sequence_arrays(root: Path, mmap_mode: str | None) -> Tuple[np.ndarray, ...]:
     arrays = []
     for filename in SEQUENCE_PRECOMPUTED_FILES.values():
@@ -83,18 +122,62 @@ def _save_sequence_arrays(root: Path, arrays: Tuple[np.ndarray, ...]) -> None:
         np.save(root / filename, array)
 
 
+def _save_sequence_preprocessing_artifact(
+    results_dir: Path,
+    process: DataPreprocessor,
+    global_median,
+) -> None:
+    save_preprocessing_artifact(
+        path=results_dir / "preprocessing" / "tabular_preprocessing.pkl",
+        global_median=global_median,
+        window_size=process.window_size,
+        prediction_horizon=process.prediction_horizon,
+        feature_names=process.get_engineered_feature_names(),
+        include_missingness_indicators=process.include_missingness_indicators,
+    )
+
+
+def _ensure_sequence_preprocessing_artifact(root: Path, results_dir: Path, process: DataPreprocessor) -> None:
+    artifact_path = results_dir / "preprocessing" / "tabular_preprocessing.pkl"
+    if artifact_path.exists():
+        return
+
+    dataset_path = root / "Data" / "Dataset.csv"
+    loader = DataLoader(str(dataset_path))
+    patients = loader.load_all_patients()
+    train_patients, _, _ = process.split_patients_train_val_test(
+        patients,
+        train_size=0.70,
+        val_size=0.15,
+        test_size=0.15,
+        random_state=42,
+    )
+    global_median = process.compute_global_median(train_patients)
+    _save_sequence_preprocessing_artifact(results_dir, process, global_median)
+
+
 def create_and_load_sequence_model_data(
     data_dir: str,
     process: DataPreprocessor,
     force_recompute: bool = False,
     mmap_mode: str | None = "r",
+    cache_dir: str | Path | None = None,
+    results_dir: str | Path | None = None,
 ) -> Tuple[np.ndarray, ...]:
     root = Path(data_dir)
+    cache_root = Path(cache_dir) if cache_dir is not None else root
+    results_root = Path(results_dir) if results_dir is not None else root / "Results"
+    cache_root.mkdir(parents=True, exist_ok=True)
     dataset_path = root / "Data" / "Dataset.csv"
 
-    if not force_recompute and _all_sequence_files_exist(root):
+    if (
+        not force_recompute
+        and _all_sequence_files_exist(cache_root)
+        and _sequence_cache_is_compatible(cache_root, process)
+    ):
         print("Loading precomputed sequence data\n")
-        return _load_sequence_arrays(root, mmap_mode=mmap_mode)
+        _ensure_sequence_preprocessing_artifact(root, results_root, process)
+        return _load_sequence_arrays(cache_root, mmap_mode=mmap_mode)
 
     print("Computing sequence data\n")
 
@@ -113,6 +196,7 @@ def create_and_load_sequence_model_data(
 
     global_median = process.compute_global_median(train_patients)
     print("Computed global median for sequence preprocessing\n")
+    _save_sequence_preprocessing_artifact(results_root, process, global_median)
 
     X_train, Y_train, group_patient_ids_train = process.create_sequence_windows(train_patients, global_median)
     log_patient_coverage("Sequence train", train_patients, group_patient_ids_train)
@@ -134,10 +218,11 @@ def create_and_load_sequence_model_data(
         group_patient_ids_val,
         group_patient_ids_test,
     )
-    _save_sequence_arrays(root, arrays)
+    _save_sequence_arrays(cache_root, arrays)
+    _save_sequence_cache_metadata(cache_root, process)
 
     if mmap_mode is not None:
-        return _load_sequence_arrays(root, mmap_mode=mmap_mode)
+        return _load_sequence_arrays(cache_root, mmap_mode=mmap_mode)
     return arrays
 
 
@@ -148,8 +233,15 @@ def load_or_fit_sequence_standardizer(
 ) -> SequenceStandardizer:
     scaler_path = Path(scaler_path)
     if scaler_path.exists() and not force_recompute:
-        print(f"Loading sequence scaler from {scaler_path}\n")
-        return SequenceStandardizer.load(scaler_path)
+        scaler = SequenceStandardizer.load(scaler_path)
+        expected_features = int(X_train.shape[2])
+        if scaler.mean.shape[0] == expected_features:
+            print(f"Loading sequence scaler from {scaler_path}\n")
+            return scaler
+        print(
+            "Sequence scaler feature count does not match current preprocessing; "
+            "refitting scaler.\n"
+        )
 
     print("Fitting sequence scaler on train split\n")
     scaler = SequenceStandardizer.fit(X_train)

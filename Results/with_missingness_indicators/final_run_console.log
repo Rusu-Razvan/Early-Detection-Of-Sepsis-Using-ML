@@ -1,0 +1,1207 @@
+Writing final run log to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\final_run_console.log
+
+Path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Data\Dataset.csv
+
+Computing data
+
+Loaded 40336 patients.
+
+Split the patients into train/val/test (70/15/15)
+
+Computed global median
+
+Global median:
+HR                   83.50
+O2Sat                98.00
+Temp                 37.00
+SBP                 121.00
+MAP                  80.00
+DBP                  62.00
+Resp                 18.00
+EtCO2                33.00
+BaseExcess            0.00
+HCO3                 24.00
+FiO2                  0.50
+pH                    7.38
+PaCO2                40.00
+SaO2                 97.00
+AST                  41.00
+BUN                  17.00
+Alkalinephos         73.00
+Calcium               8.30
+Chloride            106.00
+Creatinine            0.94
+Bilirubin_direct      0.50
+Glucose             127.00
+Lactate               1.80
+Magnesium             2.00
+Phosphate             3.30
+Potassium             4.10
+Bilirubin_total       0.90
+TroponinI             0.30
+Hct                  30.30
+Hgb                  10.30
+PTT                  32.40
+WBC                  10.30
+Fibrinogen          251.00
+Platelets           181.00
+Age                  64.00
+Gender                1.00
+dtype: float64
+
+Saved tabular preprocessing artifact to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\preprocessing\tabular_preprocessing.pkl
+
+Creating windows for patients.
+
+Train patient coverage: input=28234, with_windows=22734, excluded=5500
+Created windows, X_train, Y_train with train patients
+Creating windows for patients.
+
+Validation patient coverage: input=6051, with_windows=4814, excluded=1237
+Created windows, X_val, Y_val with validation patients
+Creating windows for patients.
+
+Test patient coverage: input=6051, with_windows=4819, excluded=1232
+Created windows, X_test, Y_test with test patients
+
+==========================================================================================
+ Running XGBoost (2 consecutive windows) pipeline
+==========================================================================================
+
+Training XGBoost (2 consecutive windows)...
+
+Finding optimal patient-level threshold for XGBoost (2 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.4262474477291107 with precision 0.13623595505617977 and recall 0.8049792531120332
+Patient-level validation at chosen threshold: precision=0.1362, recall=0.8050
+XGBoost (2 consecutive windows) evaluation with 2 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.0276165921241045
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      0.69      0.82    103311
+           1       0.09      0.77      0.16      3905
+
+    accuracy                           0.70    107216
+   macro avg       0.54      0.73      0.49    107216
+weighted avg       0.95      0.70      0.79    107216
+
+Confusion Matrix:
+[[71709 31602]
+ [  897  3008]]
+ROC AUC Score:
+0.800124920229238
+PR AUC Score:
+0.12916509098268245
+Brier Score:
+0.03317536658595393
+ECE (bins=15):
+0.0063036413630405495
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\xgboost_(2_consecutive_windows)_xgboost_cw2_window_reliability.png
+Window-level bootstrap auroc CI: (0.7927970579678916, 0.8002485442345151, 0.8079918727144788)
+Window-level bootstrap auprc CI: (0.12373081569464393, 0.12916509098268245, 0.13508047878683294)
+Window-level bootstrap brier CI: (0.03211738056630485, 0.03317536658595393, 0.03428921515739028)
+Window-level bootstrap ece CI: (0.005320555738267585, 0.0063036413630405495, 0.007486774144441337)
+
+Patient-level evaluation:
+Patients evaluated: 4819
+Patient alert rule: 2 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      0.70      0.82      4583
+           1       0.12      0.81      0.21       236
+
+    accuracy                           0.70      4819
+   macro avg       0.55      0.75      0.51      4819
+weighted avg       0.94      0.70      0.79      4819
+
+Patient-level Confusion Matrix:
+[[3194 1389]
+ [  46  190]]
+Patient-level ROC AUC Score:
+0.8405414076339605
+Patient-level PR AUC Score:
+0.33504015035171353
+Patient-level Brier Score:
+0.0408573797477615
+Patient-level ECE (bins=15):
+0.018267124535790432
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\xgboost_(2_consecutive_windows)_xgboost_cw2_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.8133997450378143, 0.8386411105476146, 0.8676154924811893)
+Patient-level bootstrap auprc CI: (0.2688115509071978, 0.33504015035171353, 0.4069324336856857)
+Patient-level bootstrap brier CI: (0.03650154591758553, 0.0408573797477615, 0.04568589079029842)
+Patient-level bootstrap ece CI: (0.013561112290565233, 0.018267124535790432, 0.02339963413095886)
+
+==========================================================================================
+ Running XGBoost (3 consecutive windows) pipeline
+==========================================================================================
+
+Finding optimal patient-level threshold for XGBoost (3 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.3964332640171051 with precision 0.12932723709993468 and recall 0.8215767634854771
+Patient-level validation at chosen threshold: precision=0.1293, recall=0.8216
+XGBoost (3 consecutive windows) evaluation with 3 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.0276165921241045
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      0.69      0.82    103311
+           1       0.09      0.77      0.16      3905
+
+    accuracy                           0.70    107216
+   macro avg       0.54      0.73      0.49    107216
+weighted avg       0.95      0.70      0.79    107216
+
+Confusion Matrix:
+[[71709 31602]
+ [  897  3008]]
+ROC AUC Score:
+0.800124920229238
+PR AUC Score:
+0.12916509098268245
+Brier Score:
+0.03317536658595393
+ECE (bins=15):
+0.0063036413630405495
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\xgboost_(3_consecutive_windows)_xgboost_cw3_window_reliability.png
+Window-level bootstrap auroc CI: (0.7927970579678916, 0.8002485442345151, 0.8079918727144788)
+Window-level bootstrap auprc CI: (0.12373081569464393, 0.12916509098268245, 0.13508047878683294)
+Window-level bootstrap brier CI: (0.03211738056630485, 0.03317536658595393, 0.03428921515739028)
+Window-level bootstrap ece CI: (0.005320555738267585, 0.0063036413630405495, 0.007486774144441337)
+
+Patient-level evaluation:
+Patients evaluated: 4819
+Patient alert rule: 3 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      0.72      0.83      4583
+           1       0.13      0.80      0.22       236
+
+    accuracy                           0.72      4819
+   macro avg       0.56      0.76      0.52      4819
+weighted avg       0.94      0.72      0.80      4819
+
+Patient-level Confusion Matrix:
+[[3281 1302]
+ [  47  189]]
+Patient-level ROC AUC Score:
+0.8411363661579085
+Patient-level PR AUC Score:
+0.3425531361633962
+Patient-level Brier Score:
+0.04096334317801548
+Patient-level ECE (bins=15):
+0.020113254017272448
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\xgboost_(3_consecutive_windows)_xgboost_cw3_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.8143662028054167, 0.8390370466808327, 0.8677426569855773)
+Patient-level bootstrap auprc CI: (0.27863676523577197, 0.3425531361633962, 0.41175735177873835)
+Patient-level bootstrap brier CI: (0.036560577529110794, 0.04096334317801548, 0.04577645089796317)
+Patient-level bootstrap ece CI: (0.014865013278736478, 0.020113254017272448, 0.025051210098609708)
+
+==========================================================================================
+ Running XGBoost (4 consecutive windows) pipeline
+==========================================================================================
+
+Finding optimal patient-level threshold for XGBoost (4 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.40199753642082214 with precision 0.136685552407932 and recall 0.8008298755186722
+Patient-level validation at chosen threshold: precision=0.1367, recall=0.8008
+XGBoost (4 consecutive windows) evaluation with 4 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.0276165921241045
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      0.69      0.82    103311
+           1       0.09      0.77      0.16      3905
+
+    accuracy                           0.70    107216
+   macro avg       0.54      0.73      0.49    107216
+weighted avg       0.95      0.70      0.79    107216
+
+Confusion Matrix:
+[[71709 31602]
+ [  897  3008]]
+ROC AUC Score:
+0.800124920229238
+PR AUC Score:
+0.12916509098268245
+Brier Score:
+0.03317536658595393
+ECE (bins=15):
+0.0063036413630405495
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\xgboost_(4_consecutive_windows)_xgboost_cw4_window_reliability.png
+Window-level bootstrap auroc CI: (0.7927970579678916, 0.8002485442345151, 0.8079918727144788)
+Window-level bootstrap auprc CI: (0.12373081569464393, 0.12916509098268245, 0.13508047878683294)
+Window-level bootstrap brier CI: (0.03211738056630485, 0.03317536658595393, 0.03428921515739028)
+Window-level bootstrap ece CI: (0.005320555738267585, 0.0063036413630405495, 0.007486774144441337)
+
+Patient-level evaluation:
+Patients evaluated: 4819
+Patient alert rule: 4 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      0.73      0.84      4583
+           1       0.13      0.79      0.23       236
+
+    accuracy                           0.73      4819
+   macro avg       0.56      0.76      0.53      4819
+weighted avg       0.94      0.73      0.81      4819
+
+Patient-level Confusion Matrix:
+[[3353 1230]
+ [  49  187]]
+Patient-level ROC AUC Score:
+0.8423110278590369
+Patient-level PR AUC Score:
+0.3554990391423428
+Patient-level Brier Score:
+0.04096128259909634
+Patient-level ECE (bins=15):
+0.02174472047351477
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\xgboost_(4_consecutive_windows)_xgboost_cw4_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.8157604112958786, 0.8404532529115951, 0.8700148298881994)
+Patient-level bootstrap auprc CI: (0.2936542718282464, 0.3554990391423428, 0.428118526728919)
+Patient-level bootstrap brier CI: (0.036522132629230264, 0.04096128259909634, 0.045815852143327035)
+Patient-level bootstrap ece CI: (0.01641388791204897, 0.02174472047351477, 0.026620162661708923)
+Saved XGBoost metrics to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\metrics\xgboost_metrics.json
+
+Saved XGBoost model artifact to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\models\xgboost.pkl
+
+XGBoost SHAP artifacts:
+  shap_root: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\shap_interpretability\xgboost
+  version: Version_1
+  version_dir: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\shap_interpretability\xgboost\Version_1
+  shap_values_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\shap_interpretability\xgboost\Version_1\values\xgboost_shap_values.npy
+  base_values_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\shap_interpretability\xgboost\Version_1\values\xgboost_shap_base_values.npy
+  feature_importance_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\shap_interpretability\xgboost\Version_1\values\xgboost_feature_importance.csv
+  global_bar_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\shap_interpretability\xgboost\Version_1\plots\xgboost_global_bar_top_20.png
+  beeswarm_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\shap_interpretability\xgboost\Version_1\plots\xgboost_beeswarm_top_20.png
+  waterfall_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\shap_interpretability\xgboost\Version_1\plots\xgboost_waterfall_highest_risk_sample_top_20.png
+  notes_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\shap_interpretability\xgboost\Version_1\version_notes.txt
+  manifest_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\shap_interpretability\xgboost\Version_1\manifest.json
+  used_saved_values: False
+  explainer_used: xgboost.pred_contribs fallback (SHAP/XGBoost compatibility issue)
+  explained_instances: 300
+  top_n_features: 20
+
+==========================================================================================
+ Running Random Forest (2 consecutive windows) pipeline
+==========================================================================================
+
+Training Random Forest (2 consecutive windows)...
+
+Finding optimal patient-level threshold for Random Forest (2 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.12243758141994476 with precision 0.1380543633762518 and recall 0.8008298755186722
+Patient-level validation at chosen threshold: precision=0.1381, recall=0.8008
+Random Forest (2 consecutive windows) evaluation with 2 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.034221076746849946
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      0.73      0.84    103311
+           1       0.09      0.71      0.16      3905
+
+    accuracy                           0.73    107216
+   macro avg       0.54      0.72      0.50    107216
+weighted avg       0.95      0.73      0.81    107216
+
+Confusion Matrix:
+[[75543 27768]
+ [ 1122  2783]]
+ROC AUC Score:
+0.7914908382185432
+PR AUC Score:
+0.1350373504554796
+Brier Score:
+0.03304245155936844
+ECE (bins=15):
+0.006244830154139351
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\random_forest_(2_consecutive_windows)_random_forest_cw2_window_reliability.png
+Window-level bootstrap auroc CI: (0.783158178585408, 0.7910960929499625, 0.7994133854141513)
+Window-level bootstrap auprc CI: (0.12858676851672707, 0.1350373504554796, 0.1418877797097145)
+Window-level bootstrap brier CI: (0.03195675254610007, 0.03304245155936844, 0.03413353477842705)
+Window-level bootstrap ece CI: (0.0049315737565611235, 0.006244830154139351, 0.007346607713716473)
+
+Patient-level evaluation:
+Patients evaluated: 4819
+Patient alert rule: 2 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.72      0.83      4583
+           1       0.13      0.78      0.22       236
+
+    accuracy                           0.73      4819
+   macro avg       0.56      0.75      0.53      4819
+weighted avg       0.94      0.73      0.80      4819
+
+Patient-level Confusion Matrix:
+[[3316 1267]
+ [  53  183]]
+Patient-level ROC AUC Score:
+0.8372698291770989
+Patient-level PR AUC Score:
+0.34586414426487916
+Patient-level Brier Score:
+0.04102708517287576
+Patient-level ECE (bins=15):
+0.019223864096452443
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\random_forest_(2_consecutive_windows)_random_forest_cw2_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.8129118189570578, 0.8356929772800794, 0.8623013783587603)
+Patient-level bootstrap auprc CI: (0.29240694099088904, 0.34586414426487916, 0.41393994580717464)
+Patient-level bootstrap brier CI: (0.03659824229998848, 0.04102708517287576, 0.04605870327593831)
+Patient-level bootstrap ece CI: (0.01481841395205746, 0.019223864096452443, 0.024600594165162366)
+
+==========================================================================================
+ Running Random Forest (3 consecutive windows) pipeline
+==========================================================================================
+
+Finding optimal patient-level threshold for Random Forest (3 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.11512330174446106 with precision 0.1387491013659238 and recall 0.8008298755186722
+Patient-level validation at chosen threshold: precision=0.1387, recall=0.8008
+Random Forest (3 consecutive windows) evaluation with 3 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.03239669421487603
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      0.70      0.82    103311
+           1       0.08      0.74      0.15      3905
+
+    accuracy                           0.70    107216
+   macro avg       0.54      0.72      0.49    107216
+weighted avg       0.95      0.70      0.79    107216
+
+Confusion Matrix:
+[[72199 31112]
+ [ 1017  2888]]
+ROC AUC Score:
+0.7914908382185432
+PR AUC Score:
+0.1350373504554796
+Brier Score:
+0.03304245155936844
+ECE (bins=15):
+0.00624483015413935
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\random_forest_(3_consecutive_windows)_random_forest_cw3_window_reliability.png
+Window-level bootstrap auroc CI: (0.783158178585408, 0.7910960929499625, 0.7994133854141513)
+Window-level bootstrap auprc CI: (0.12858676851672707, 0.1350373504554796, 0.1418877797097145)
+Window-level bootstrap brier CI: (0.03195675254610007, 0.03304245155936844, 0.03413353477842705)
+Window-level bootstrap ece CI: (0.004931573756561123, 0.00624483015413935, 0.007346607713716473)
+
+Patient-level evaluation:
+Patients evaluated: 4819
+Patient alert rule: 3 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.72      0.83      4583
+           1       0.12      0.78      0.22       236
+
+    accuracy                           0.72      4819
+   macro avg       0.55      0.75      0.52      4819
+weighted avg       0.94      0.72      0.80      4819
+
+Patient-level Confusion Matrix:
+[[3294 1289]
+ [  52  184]]
+Patient-level ROC AUC Score:
+0.8401715810456477
+Patient-level PR AUC Score:
+0.35507179390980753
+Patient-level Brier Score:
+0.04116756966189697
+Patient-level ECE (bins=15):
+0.02048120656597476
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\random_forest_(3_consecutive_windows)_random_forest_cw3_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.8168362415724474, 0.8388110725902668, 0.865373488478297)
+Patient-level bootstrap auprc CI: (0.2993257390592998, 0.35507179390980753, 0.42550717495279294)
+Patient-level bootstrap brier CI: (0.03672846350226949, 0.04116756966189697, 0.04619524202542523)
+Patient-level bootstrap ece CI: (0.016373189045023544, 0.02048120656597476, 0.02600407825931489)
+
+==========================================================================================
+ Running Random Forest (4 consecutive windows) pipeline
+==========================================================================================
+
+Finding optimal patient-level threshold for Random Forest (4 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.11102086305618286 with precision 0.14077315827862874 and recall 0.8008298755186722
+Patient-level validation at chosen threshold: precision=0.1408, recall=0.8008
+Random Forest (4 consecutive windows) evaluation with 4 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.030056864337936636
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      0.66      0.79    103311
+           1       0.08      0.77      0.14      3905
+
+    accuracy                           0.67    107216
+   macro avg       0.53      0.72      0.47    107216
+weighted avg       0.95      0.67      0.77    107216
+
+Confusion Matrix:
+[[68543 34768]
+ [  906  2999]]
+ROC AUC Score:
+0.7914908382185432
+PR AUC Score:
+0.1350373504554796
+Brier Score:
+0.03304245155936843
+ECE (bins=15):
+0.00624483015413935
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\random_forest_(4_consecutive_windows)_random_forest_cw4_window_reliability.png
+Window-level bootstrap auroc CI: (0.783158178585408, 0.7910960929499625, 0.7994133854141513)
+Window-level bootstrap auprc CI: (0.12858676851672707, 0.1350373504554796, 0.1418877797097145)
+Window-level bootstrap brier CI: (0.03195675254610007, 0.03304245155936843, 0.03413353477842705)
+Window-level bootstrap ece CI: (0.004931573756561123, 0.00624483015413935, 0.007346607713716475)
+
+Patient-level evaluation:
+Patients evaluated: 4819
+Patient alert rule: 4 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.71      0.82      4583
+           1       0.12      0.78      0.21       236
+
+    accuracy                           0.71      4819
+   macro avg       0.55      0.74      0.52      4819
+weighted avg       0.94      0.71      0.79      4819
+
+Patient-level Confusion Matrix:
+[[3236 1347]
+ [  51  185]]
+Patient-level ROC AUC Score:
+0.8409010639910945
+Patient-level PR AUC Score:
+0.36872595595701674
+Patient-level Brier Score:
+0.04119732532973657
+Patient-level ECE (bins=15):
+0.022555035956269263
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\random_forest_(4_consecutive_windows)_random_forest_cw4_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.8162988851164569, 0.838478069336837, 0.8676404329714008)
+Patient-level bootstrap auprc CI: (0.3141901553858123, 0.36872595595701674, 0.4367620648776751)
+Patient-level bootstrap brier CI: (0.036760130700959404, 0.04119732532973657, 0.04624794454863086)
+Patient-level bootstrap ece CI: (0.017767199476836644, 0.022555035956269263, 0.027696232165376977)
+Saved Random Forest metrics to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\metrics\random_forest_metrics.json
+
+Saved Random Forest model artifact to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\models\random_forest.pkl
+
+Computing sequence data
+
+Loaded 40336 patients.
+
+Split the patients into train/val/test (70/15/15)
+
+Computed global median for sequence preprocessing
+
+Creating sequence windows for patients.
+
+Sequence train patient coverage: input=28234, with_windows=22734, excluded=5500
+Creating sequence windows for patients.
+
+Sequence validation patient coverage: input=6051, with_windows=4814, excluded=1237
+Creating sequence windows for patients.
+
+Sequence test patient coverage: input=6051, with_windows=4819, excluded=1232
+Fitting sequence scaler on train split
+
+Training U-Net end-to-end model
+
+U-Net epoch 1/8 | train_loss=0.42205 | patient_auprc=0.29701 | lr=2.00e-04
+U-Net epoch 2/8 | train_loss=0.34824 | patient_auprc=0.43103 | lr=2.00e-04
+U-Net epoch 3/8 | train_loss=0.32205 | patient_auprc=0.43543 | lr=2.00e-04
+U-Net epoch 4/8 | train_loss=0.30971 | patient_auprc=0.44156 | lr=2.00e-04
+U-Net epoch 5/8 | train_loss=0.30008 | patient_auprc=0.44587 | lr=2.00e-04
+U-Net epoch 6/8 | train_loss=0.28441 | patient_auprc=0.43177 | lr=2.00e-04
+U-Net epoch 7/8 | train_loss=0.27974 | patient_auprc=0.41210 | lr=2.00e-04
+U-Net epoch 8/8 | train_loss=0.26916 | patient_auprc=0.39149 | lr=1.00e-04
+Early stopping U-Net after 8 epochs
+Saved U-Net checkpoint to C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\unet\checkpoints\unet_poc_regularized.pt
+
+
+==========================================================================================
+ Running U-Net 1D (2 consecutive windows) pipeline
+==========================================================================================
+
+Finding optimal patient-level threshold for U-Net 1D (2 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.0956609919667244 with precision 0.1377587437544611 and recall 0.8008298755186722
+Patient-level validation at chosen threshold: precision=0.1378, recall=0.8008
+U-Net 1D (2 consecutive windows) evaluation with 2 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.024098746478557587
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.71      0.82    103311
+           1       0.08      0.68      0.14      3905
+
+    accuracy                           0.70    107216
+   macro avg       0.53      0.69      0.48    107216
+weighted avg       0.95      0.70      0.80    107216
+
+Confusion Matrix:
+[[72909 30402]
+ [ 1251  2654]]
+ROC AUC Score:
+0.7654739203412899
+PR AUC Score:
+0.12181115443081186
+Brier Score:
+0.033281098103428365
+ECE (bins=15):
+0.005315539115303861
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\u-net_1d_(2_consecutive_windows)_unet_end_to_end_cw2_window_reliability.png
+Window-level bootstrap auroc CI: (0.7572844993700163, 0.7652716684310248, 0.7740569111890216)
+Window-level bootstrap auprc CI: (0.11620396043275125, 0.12181115443081186, 0.1279155817856481)
+Window-level bootstrap brier CI: (0.03223871877266122, 0.033281098103428365, 0.034438360913125535)
+Window-level bootstrap ece CI: (0.004103095932089901, 0.005315539115303861, 0.006427820186445897)
+
+Patient-level evaluation:
+Patients evaluated: 4819
+Patient alert rule: 2 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.69      0.81      4583
+           1       0.12      0.78      0.20       236
+
+    accuracy                           0.70      4819
+   macro avg       0.55      0.73      0.51      4819
+weighted avg       0.94      0.70      0.78      4819
+
+Patient-level Confusion Matrix:
+[[3176 1407]
+ [  53  183]]
+Patient-level ROC AUC Score:
+0.8277001039212714
+Patient-level PR AUC Score:
+0.30199069390690164
+Patient-level Brier Score:
+0.041381035738950155
+Patient-level ECE (bins=15):
+0.01752300176388385
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\u-net_1d_(2_consecutive_windows)_unet_end_to_end_cw2_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.7978467412681246, 0.8279621965775703, 0.8499652556313911)
+Patient-level bootstrap auprc CI: (0.2524480416785787, 0.30199069390690164, 0.35832750056862794)
+Patient-level bootstrap brier CI: (0.03680377592505156, 0.041381035738950155, 0.04610653148311173)
+Patient-level bootstrap ece CI: (0.012570964653044164, 0.01752300176388385, 0.022469549581193404)
+
+==========================================================================================
+ Running U-Net 1D (3 consecutive windows) pipeline
+==========================================================================================
+
+Finding optimal patient-level threshold for U-Net 1D (3 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.09112286567687988 with precision 0.14118507681053402 and recall 0.8008298755186722
+Patient-level validation at chosen threshold: precision=0.1412, recall=0.8008
+U-Net 1D (3 consecutive windows) evaluation with 3 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.024098746478557587
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.71      0.82    103311
+           1       0.08      0.68      0.14      3905
+
+    accuracy                           0.70    107216
+   macro avg       0.53      0.69      0.48    107216
+weighted avg       0.95      0.70      0.80    107216
+
+Confusion Matrix:
+[[72909 30402]
+ [ 1251  2654]]
+ROC AUC Score:
+0.7654739203412899
+PR AUC Score:
+0.12181115443081186
+Brier Score:
+0.033281098103428365
+ECE (bins=15):
+0.005315539115303861
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\u-net_1d_(3_consecutive_windows)_unet_end_to_end_cw3_window_reliability.png
+Window-level bootstrap auroc CI: (0.7572844993700163, 0.7652716684310248, 0.7740569111890216)
+Window-level bootstrap auprc CI: (0.11620396043275125, 0.12181115443081186, 0.1279155817856481)
+Window-level bootstrap brier CI: (0.03223871877266122, 0.033281098103428365, 0.034438360913125535)
+Window-level bootstrap ece CI: (0.004103095932089901, 0.005315539115303861, 0.006427820186445897)
+
+Patient-level evaluation:
+Patients evaluated: 4819
+Patient alert rule: 3 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.71      0.82      4583
+           1       0.12      0.77      0.21       236
+
+    accuracy                           0.71      4819
+   macro avg       0.55      0.74      0.52      4819
+weighted avg       0.94      0.71      0.79      4819
+
+Patient-level Confusion Matrix:
+[[3255 1328]
+ [  55  181]]
+Patient-level ROC AUC Score:
+0.8288604348421025
+Patient-level PR AUC Score:
+0.3082335069807004
+Patient-level Brier Score:
+0.04146289484934232
+Patient-level ECE (bins=15):
+0.018766314192483924
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\u-net_1d_(3_consecutive_windows)_unet_end_to_end_cw3_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.7996339531028005, 0.8291643036145684, 0.8506548433188823)
+Patient-level bootstrap auprc CI: (0.2551395599733976, 0.3082335069807004, 0.3651191291341913)
+Patient-level bootstrap brier CI: (0.03681257699968515, 0.04146289484934232, 0.046224840746855136)
+Patient-level bootstrap ece CI: (0.013663383601645008, 0.018766314192483924, 0.02369820501900878)
+
+==========================================================================================
+ Running U-Net 1D (4 consecutive windows) pipeline
+==========================================================================================
+
+Finding optimal patient-level threshold for U-Net 1D (4 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.07796242088079453 with precision 0.13553370786516855 and recall 0.8008298755186722
+Patient-level validation at chosen threshold: precision=0.1355, recall=0.8008
+U-Net 1D (4 consecutive windows) evaluation with 4 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.024098746478557587
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.71      0.82    103311
+           1       0.08      0.68      0.14      3905
+
+    accuracy                           0.70    107216
+   macro avg       0.53      0.69      0.48    107216
+weighted avg       0.95      0.70      0.80    107216
+
+Confusion Matrix:
+[[72909 30402]
+ [ 1251  2654]]
+ROC AUC Score:
+0.7654739203412899
+PR AUC Score:
+0.12181115443081186
+Brier Score:
+0.033281098103428365
+ECE (bins=15):
+0.005315539115303861
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\u-net_1d_(4_consecutive_windows)_unet_end_to_end_cw4_window_reliability.png
+Window-level bootstrap auroc CI: (0.7572844993700163, 0.7652716684310248, 0.7740569111890216)
+Window-level bootstrap auprc CI: (0.11620396043275125, 0.12181115443081186, 0.1279155817856481)
+Window-level bootstrap brier CI: (0.03223871877266122, 0.033281098103428365, 0.034438360913125535)
+Window-level bootstrap ece CI: (0.004103095932089901, 0.005315539115303861, 0.006427820186445897)
+
+Patient-level evaluation:
+Patients evaluated: 4819
+Patient alert rule: 4 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.73      0.84      4583
+           1       0.12      0.75      0.21       236
+
+    accuracy                           0.73      4819
+   macro avg       0.55      0.74      0.52      4819
+weighted avg       0.94      0.73      0.81      4819
+
+Patient-level Confusion Matrix:
+[[3336 1247]
+ [  59  177]]
+Patient-level ROC AUC Score:
+0.830538985269807
+Patient-level PR AUC Score:
+0.3276140097488555
+Patient-level Brier Score:
+0.04148012006584986
+Patient-level ECE (bins=15):
+0.020307122121527747
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\u-net_1d_(4_consecutive_windows)_unet_end_to_end_cw4_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.8027296988255741, 0.8300505873197379, 0.8528057585867553)
+Patient-level bootstrap auprc CI: (0.2692739836911431, 0.3276140097488555, 0.39085197881685263)
+Patient-level bootstrap brier CI: (0.03683639769098383, 0.04148012006584986, 0.04627331325237963)
+Patient-level bootstrap ece CI: (0.015231462351931057, 0.020307122121527747, 0.025186514482704155)
+Saved U-Net 1D metrics to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\metrics\unet_end_to_end_metrics.json
+
+Extracting U-Net decision embeddings
+
+
+==========================================================================================
+ Running U-Net decision embeddings + XGBoost (2 consecutive windows) pipeline
+==========================================================================================
+
+Training U-Net decision embeddings + XGBoost (2 consecutive windows)...
+
+Finding optimal patient-level threshold for U-Net decision embeddings + XGBoost (2 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.4247703552246094 with precision 0.12341772151898735 and recall 0.8091286307053942
+Patient-level validation at chosen threshold: precision=0.1234, recall=0.8091
+U-Net decision embeddings + XGBoost (2 consecutive windows) evaluation with 2 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.03076923079788685
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.70      0.82    103311
+           1       0.08      0.69      0.14      3905
+
+    accuracy                           0.70    107216
+   macro avg       0.53      0.69      0.48    107216
+weighted avg       0.95      0.70      0.79    107216
+
+Confusion Matrix:
+[[72251 31060]
+ [ 1221  2684]]
+ROC AUC Score:
+0.7623514797649071
+PR AUC Score:
+0.12852681942016386
+Brier Score:
+0.03316454592024614
+ECE (bins=15):
+0.005205058501024336
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\u-net_decision_embeddings_+_xgboost_(2_consecutive_windows)_unet_embeddings_xgboost_cw2_window_reliability.png
+Window-level bootstrap auroc CI: (0.7532678370643788, 0.7625475229362404, 0.7715373830727316)
+Window-level bootstrap auprc CI: (0.12196160899508393, 0.12852681942016386, 0.13535123480590816)
+Window-level bootstrap brier CI: (0.03214650745447274, 0.03316454592024614, 0.034351813927477486)
+Window-level bootstrap ece CI: (0.003927240467675708, 0.005205058501024336, 0.006172705204221777)
+
+Patient-level evaluation:
+Patients evaluated: 4819
+Patient alert rule: 2 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.68      0.81      4583
+           1       0.11      0.78      0.20       236
+
+    accuracy                           0.69      4819
+   macro avg       0.55      0.73      0.50      4819
+weighted avg       0.94      0.69      0.78      4819
+
+Patient-level Confusion Matrix:
+[[3129 1454]
+ [  51  185]]
+Patient-level ROC AUC Score:
+0.8270099150508328
+Patient-level PR AUC Score:
+0.3314475542022634
+Patient-level Brier Score:
+0.041006063419523814
+Patient-level ECE (bins=15):
+0.016107071599625256
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\u-net_decision_embeddings_+_xgboost_(2_consecutive_windows)_unet_embeddings_xgboost_cw2_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.7994398705941774, 0.8275959268361468, 0.8518144941494489)
+Patient-level bootstrap auprc CI: (0.27687441296137305, 0.3314475542022634, 0.38856204715691756)
+Patient-level bootstrap brier CI: (0.036531433597778815, 0.041006063419523814, 0.04571974023772428)
+Patient-level bootstrap ece CI: (0.011227930025067598, 0.016107071599625256, 0.020979347745402853)
+
+==========================================================================================
+ Running U-Net decision embeddings + XGBoost (3 consecutive windows) pipeline
+==========================================================================================
+
+Finding optimal patient-level threshold for U-Net decision embeddings + XGBoost (3 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.41661709547042847 with precision 0.1287779237844941 and recall 0.8132780082987552
+Patient-level validation at chosen threshold: precision=0.1288, recall=0.8133
+U-Net decision embeddings + XGBoost (3 consecutive windows) evaluation with 3 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.03076923079788685
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.70      0.82    103311
+           1       0.08      0.69      0.14      3905
+
+    accuracy                           0.70    107216
+   macro avg       0.53      0.69      0.48    107216
+weighted avg       0.95      0.70      0.79    107216
+
+Confusion Matrix:
+[[72251 31060]
+ [ 1221  2684]]
+ROC AUC Score:
+0.7623514797649071
+PR AUC Score:
+0.12852681942016386
+Brier Score:
+0.03316454592024614
+ECE (bins=15):
+0.005205058501024336
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\u-net_decision_embeddings_+_xgboost_(3_consecutive_windows)_unet_embeddings_xgboost_cw3_window_reliability.png
+Window-level bootstrap auroc CI: (0.7532678370643788, 0.7625475229362404, 0.7715373830727316)
+Window-level bootstrap auprc CI: (0.12196160899508393, 0.12852681942016386, 0.13535123480590816)
+Window-level bootstrap brier CI: (0.03214650745447274, 0.03316454592024614, 0.034351813927477486)
+Window-level bootstrap ece CI: (0.003927240467675708, 0.005205058501024336, 0.006172705204221777)
+
+Patient-level evaluation:
+Patients evaluated: 4819
+Patient alert rule: 3 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.70      0.82      4583
+           1       0.12      0.77      0.20       236
+
+    accuracy                           0.70      4819
+   macro avg       0.55      0.74      0.51      4819
+weighted avg       0.94      0.70      0.79      4819
+
+Patient-level Confusion Matrix:
+[[3209 1374]
+ [  54  182]]
+Patient-level ROC AUC Score:
+0.825698879795264
+Patient-level PR AUC Score:
+0.33868233512619395
+Patient-level Brier Score:
+0.04105261328643907
+Patient-level ECE (bins=15):
+0.01756694760166988
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\u-net_decision_embeddings_+_xgboost_(3_consecutive_windows)_unet_embeddings_xgboost_cw3_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.7968159272568012, 0.8267681833941125, 0.8489002969113613)
+Patient-level bootstrap auprc CI: (0.28416852660629804, 0.33868233512619395, 0.3936665329514202)
+Patient-level bootstrap brier CI: (0.036520703334007275, 0.04105261328643907, 0.04579989821799038)
+Patient-level bootstrap ece CI: (0.012506506593467838, 0.01756694760166988, 0.022409573068996325)
+
+==========================================================================================
+ Running U-Net decision embeddings + XGBoost (4 consecutive windows) pipeline
+==========================================================================================
+
+Finding optimal patient-level threshold for U-Net decision embeddings + XGBoost (4 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.3921928405761719 with precision 0.12979152656355078 and recall 0.8008298755186722
+Patient-level validation at chosen threshold: precision=0.1298, recall=0.8008
+U-Net decision embeddings + XGBoost (4 consecutive windows) evaluation with 4 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.022807016968727112
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.69      0.81    103311
+           1       0.08      0.69      0.14      3905
+
+    accuracy                           0.69    107216
+   macro avg       0.53      0.69      0.48    107216
+weighted avg       0.95      0.69      0.79    107216
+
+Confusion Matrix:
+[[71613 31698]
+ [ 1205  2700]]
+ROC AUC Score:
+0.7623514797649071
+PR AUC Score:
+0.12852681942016386
+Brier Score:
+0.03316454592024614
+ECE (bins=15):
+0.005205058501024336
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\u-net_decision_embeddings_+_xgboost_(4_consecutive_windows)_unet_embeddings_xgboost_cw4_window_reliability.png
+Window-level bootstrap auroc CI: (0.7532678370643788, 0.7625475229362404, 0.7715373830727316)
+Window-level bootstrap auprc CI: (0.12196160899508393, 0.12852681942016386, 0.13535123480590816)
+Window-level bootstrap brier CI: (0.03214650745447274, 0.03316454592024614, 0.034351813927477486)
+Window-level bootstrap ece CI: (0.003927240467675708, 0.005205058501024336, 0.006172705204221777)
+
+Patient-level evaluation:
+Patients evaluated: 4819
+Patient alert rule: 4 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.71      0.82      4583
+           1       0.12      0.76      0.21       236
+
+    accuracy                           0.71      4819
+   macro avg       0.55      0.74      0.52      4819
+weighted avg       0.94      0.71      0.79      4819
+
+Patient-level Confusion Matrix:
+[[3252 1331]
+ [  56  180]]
+Patient-level ROC AUC Score:
+0.8267269977107734
+Patient-level PR AUC Score:
+0.3416897396541162
+Patient-level Brier Score:
+0.041070321031399175
+Patient-level ECE (bins=15):
+0.019086146446106855
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\u-net_decision_embeddings_+_xgboost_(4_consecutive_windows)_unet_embeddings_xgboost_cw4_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.7976364194433285, 0.8269298895126281, 0.8489795065307568)
+Patient-level bootstrap auprc CI: (0.2862940279263832, 0.3416897396541162, 0.3988661080401607)
+Patient-level bootstrap brier CI: (0.036509316731598546, 0.041070321031399175, 0.04584888574404232)
+Patient-level bootstrap ece CI: (0.014019579385259138, 0.019086146446106855, 0.02393292482489099)
+Saved U-Net decision embeddings + XGBoost metrics to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\metrics\unet_embeddings_xgboost_metrics.json
+
+Saved U-Net decision embeddings + XGBoost model artifact to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\models\unet_embeddings_xgboost.pkl
+
+U-Net decision embeddings + XGBoost SHAP artifacts:
+  shap_root: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\shap_interpretability\unet_embeddings_xgboost
+  version: Version_1
+  version_dir: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\shap_interpretability\unet_embeddings_xgboost\Version_1
+  shap_values_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\shap_interpretability\unet_embeddings_xgboost\Version_1\values\unet_embeddings_xgboost_shap_values.npy
+  base_values_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\shap_interpretability\unet_embeddings_xgboost\Version_1\values\unet_embeddings_xgboost_shap_base_values.npy
+  feature_importance_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\shap_interpretability\unet_embeddings_xgboost\Version_1\values\unet_embeddings_xgboost_feature_importance.csv
+  global_bar_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\shap_interpretability\unet_embeddings_xgboost\Version_1\plots\unet_embeddings_xgboost_global_bar_top_20.png
+  beeswarm_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\shap_interpretability\unet_embeddings_xgboost\Version_1\plots\unet_embeddings_xgboost_beeswarm_top_20.png
+  waterfall_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\shap_interpretability\unet_embeddings_xgboost\Version_1\plots\unet_embeddings_xgboost_waterfall_highest_risk_sample_top_20.png
+  notes_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\shap_interpretability\unet_embeddings_xgboost\Version_1\version_notes.txt
+  manifest_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\shap_interpretability\unet_embeddings_xgboost\Version_1\manifest.json
+  used_saved_values: False
+  explainer_used: xgboost.pred_contribs fallback (SHAP/XGBoost compatibility issue)
+  explained_instances: 300
+  top_n_features: 20
+
+==========================================================================================
+ Running U-Net decision embeddings + Random Forest (2 consecutive windows) pipeline
+==========================================================================================
+
+Training U-Net decision embeddings + Random Forest (2 consecutive windows)...
+
+Finding optimal patient-level threshold for U-Net decision embeddings + Random Forest (2 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.1650131642818451 with precision 0.1283244680851064 and recall 0.8008298755186722
+Patient-level validation at chosen threshold: precision=0.1283, recall=0.8008
+U-Net decision embeddings + Random Forest (2 consecutive windows) evaluation with 2 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.03125
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.74      0.85    103311
+           1       0.09      0.65      0.15      3905
+
+    accuracy                           0.74    107216
+   macro avg       0.54      0.70      0.50    107216
+weighted avg       0.95      0.74      0.82    107216
+
+Confusion Matrix:
+[[76721 26590]
+ [ 1348  2557]]
+ROC AUC Score:
+0.7568563096118006
+PR AUC Score:
+0.11290133425458139
+Brier Score:
+0.03349618638316072
+ECE (bins=15):
+0.004777942877731553
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\u-net_decision_embeddings_+_random_forest_(2_consecutive_windows)_unet_embeddings_random_forest_cw2_window_reliability.png
+Window-level bootstrap auroc CI: (0.7470471039646182, 0.7566227305844093, 0.7653333893604396)
+Window-level bootstrap auprc CI: (0.10730216806855886, 0.11290133425458139, 0.11903359526058135)
+Window-level bootstrap brier CI: (0.03242496291670898, 0.03349618638316072, 0.034659203010818276)
+Window-level bootstrap ece CI: (0.0036561954965573136, 0.004777942877731553, 0.006221925271638029)
+
+Patient-level evaluation:
+Patients evaluated: 4819
+Patient alert rule: 2 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.71      0.83      4583
+           1       0.12      0.78      0.21       236
+
+    accuracy                           0.72      4819
+   macro avg       0.55      0.74      0.52      4819
+weighted avg       0.94      0.72      0.80      4819
+
+Patient-level Confusion Matrix:
+[[3267 1316]
+ [  53  183]]
+Patient-level ROC AUC Score:
+0.8236634467098378
+Patient-level PR AUC Score:
+0.29406252782934994
+Patient-level Brier Score:
+0.04122753504568672
+Patient-level ECE (bins=15):
+0.012247153251229149
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\u-net_decision_embeddings_+_random_forest_(2_consecutive_windows)_unet_embeddings_random_forest_cw2_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.7954081393245355, 0.8229531375600887, 0.8499775900324118)
+Patient-level bootstrap auprc CI: (0.24422959808220163, 0.29406252782934994, 0.34647239340017577)
+Patient-level bootstrap brier CI: (0.03694387784337391, 0.04122753504568672, 0.046036828191927684)
+Patient-level bootstrap ece CI: (0.008685045225241281, 0.012247153251229149, 0.018985355322894096)
+
+==========================================================================================
+ Running U-Net decision embeddings + Random Forest (3 consecutive windows) pipeline
+==========================================================================================
+
+Finding optimal patient-level threshold for U-Net decision embeddings + Random Forest (3 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.13845081627368927 with precision 0.1245186136071887 and recall 0.8049792531120332
+Patient-level validation at chosen threshold: precision=0.1245, recall=0.8050
+U-Net decision embeddings + Random Forest (3 consecutive windows) evaluation with 3 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.029080675422138838
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.70      0.82    103311
+           1       0.08      0.69      0.14      3905
+
+    accuracy                           0.70    107216
+   macro avg       0.53      0.69      0.48    107216
+weighted avg       0.95      0.70      0.79    107216
+
+Confusion Matrix:
+[[71915 31396]
+ [ 1208  2697]]
+ROC AUC Score:
+0.7568563096118006
+PR AUC Score:
+0.11290133425458139
+Brier Score:
+0.03349618638316072
+ECE (bins=15):
+0.004777942877731548
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\u-net_decision_embeddings_+_random_forest_(3_consecutive_windows)_unet_embeddings_random_forest_cw3_window_reliability.png
+Window-level bootstrap auroc CI: (0.7470471039646182, 0.7566227305844093, 0.7653333893604396)
+Window-level bootstrap auprc CI: (0.10730216806855886, 0.11290133425458139, 0.11903359526058135)
+Window-level bootstrap brier CI: (0.03242496291670898, 0.03349618638316072, 0.034659203010818276)
+Window-level bootstrap ece CI: (0.003656195496557313, 0.004777942877731548, 0.006221925271638026)
+
+Patient-level evaluation:
+Patients evaluated: 4819
+Patient alert rule: 3 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.69      0.81      4583
+           1       0.12      0.78      0.20       236
+
+    accuracy                           0.70      4819
+   macro avg       0.55      0.73      0.51      4819
+weighted avg       0.94      0.70      0.78      4819
+
+Patient-level Confusion Matrix:
+[[3177 1406]
+ [  53  183]]
+Patient-level ROC AUC Score:
+0.8223427035063258
+Patient-level PR AUC Score:
+0.3001482751437654
+Patient-level Brier Score:
+0.04129160600805874
+Patient-level ECE (bins=15):
+0.014864956507224277
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\u-net_decision_embeddings_+_random_forest_(3_consecutive_windows)_unet_embeddings_random_forest_cw3_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.7917340956161917, 0.8232559109551074, 0.8454678105263486)
+Patient-level bootstrap auprc CI: (0.24457150098864144, 0.3001482751437654, 0.3542899903600363)
+Patient-level bootstrap brier CI: (0.03692852075102896, 0.04129160600805874, 0.046170557570248835)
+Patient-level bootstrap ece CI: (0.010680504850170653, 0.014864956507224277, 0.020523681771222754)
+
+==========================================================================================
+ Running U-Net decision embeddings + Random Forest (4 consecutive windows) pipeline
+==========================================================================================
+
+Finding optimal patient-level threshold for U-Net decision embeddings + Random Forest (4 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.13000711798667908 with precision 0.13067027758970887 and recall 0.8008298755186722
+Patient-level validation at chosen threshold: precision=0.1307, recall=0.8008
+U-Net decision embeddings + Random Forest (4 consecutive windows) evaluation with 4 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.029080675422138838
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.70      0.82    103311
+           1       0.08      0.69      0.14      3905
+
+    accuracy                           0.70    107216
+   macro avg       0.53      0.69      0.48    107216
+weighted avg       0.95      0.70      0.79    107216
+
+Confusion Matrix:
+[[71915 31396]
+ [ 1208  2697]]
+ROC AUC Score:
+0.7568563096118006
+PR AUC Score:
+0.11290133425458139
+Brier Score:
+0.03349618638316072
+ECE (bins=15):
+0.004777942877731552
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\u-net_decision_embeddings_+_random_forest_(4_consecutive_windows)_unet_embeddings_random_forest_cw4_window_reliability.png
+Window-level bootstrap auroc CI: (0.7470471039646182, 0.7566227305844093, 0.7653333893604396)
+Window-level bootstrap auprc CI: (0.10730216806855886, 0.11290133425458139, 0.11903359526058135)
+Window-level bootstrap brier CI: (0.03242496291670898, 0.03349618638316072, 0.034659203010818276)
+Window-level bootstrap ece CI: (0.0036561954965573136, 0.004777942877731552, 0.006221925271638031)
+
+Patient-level evaluation:
+Patients evaluated: 4819
+Patient alert rule: 4 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.72      0.83      4583
+           1       0.12      0.76      0.21       236
+
+    accuracy                           0.72      4819
+   macro avg       0.55      0.74      0.52      4819
+weighted avg       0.94      0.72      0.80      4819
+
+Patient-level Confusion Matrix:
+[[3312 1271]
+ [  56  180]]
+Patient-level ROC AUC Score:
+0.823651889628953
+Patient-level PR AUC Score:
+0.30746818032233936
+Patient-level Brier Score:
+0.0413790433795463
+Patient-level ECE (bins=15):
+0.017471977112504405
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\reliability_plots\u-net_decision_embeddings_+_random_forest_(4_consecutive_windows)_unet_embeddings_random_forest_cw4_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.7931600211893929, 0.8257099431935777, 0.8483407350645507)
+Patient-level bootstrap auprc CI: (0.25231882127790034, 0.30746818032233936, 0.3631137231538446)
+Patient-level bootstrap brier CI: (0.03699792811216364, 0.0413790433795463, 0.0463108389102443)
+Patient-level bootstrap ece CI: (0.012631627754379548, 0.017471977112504405, 0.022335625764223)
+Saved U-Net decision embeddings + Random Forest metrics to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\metrics\unet_embeddings_random_forest_metrics.json
+
+Saved U-Net decision embeddings + Random Forest model artifact to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\models\unet_embeddings_random_forest.pkl
+

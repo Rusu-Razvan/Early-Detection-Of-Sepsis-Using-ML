@@ -1,7 +1,5 @@
-from matplotlib.pylab import mean
 import numpy as np
 import pandas as pd
-import os
 try:
     from .DataLoader import DataLoader, PatientRecord, FEATURE_COLUMNS, CLINICAL_FEATURES
 except ImportError:
@@ -18,16 +16,23 @@ MISSINGNESS_COLUMNS = [f for f in FEATURE_COLUMNS if f not in ("Age", "Gender")]
 
 WINDOW_SIZE = 22
 PREDICTION_HORIZON = 18
+WINDOWING_VERSION = 2
 
 class DataPreprocessor:
 
-    def __init__(self, window_size = WINDOW_SIZE, prediction_horizon = PREDICTION_HORIZON):
+    def __init__(
+        self,
+        window_size = WINDOW_SIZE,
+        prediction_horizon = PREDICTION_HORIZON,
+        include_missingness_indicators: bool = True,
+    ):
         if window_size < 2:
             raise ValueError("window_size must be >= 2 for slope computation")
         if prediction_horizon < 1:
             raise ValueError("prediction_horizon must be >= 1")
         self.window_size = window_size
         self.prediction_horizon = prediction_horizon
+        self.include_missingness_indicators = bool(include_missingness_indicators)
 
         
 
@@ -238,12 +243,13 @@ class DataPreprocessor:
 
         names = [f"{feat}_{agg}" for agg in aggregations for feat in base_features]
 
-        miss_cols = [c for c in MISSINGNESS_COLUMNS if c in FEATURE_COLUMNS]
+        if self.include_missingness_indicators:
+            miss_cols = [c for c in MISSINGNESS_COLUMNS if c in FEATURE_COLUMNS]
 
-        for col in miss_cols:
-            names.append(f"{col}_missing_fraction")
-            names.append(f"{col}_max_gap")
-            names.append(f"{col}_last_gap")
+            for col in miss_cols:
+                names.append(f"{col}_missing_fraction")
+                names.append(f"{col}_max_gap")
+                names.append(f"{col}_last_gap")
     
         return names
 
@@ -251,9 +257,10 @@ class DataPreprocessor:
         base_features = FEATURE_COLUMNS + CLINICAL_FEATURES
         names = list(base_features)
 
-        for col in MISSINGNESS_COLUMNS:
-            names.append(f"{col}_was_missing")
-            names.append(f"{col}_hours_since")
+        if self.include_missingness_indicators:
+            for col in MISSINGNESS_COLUMNS:
+                names.append(f"{col}_was_missing")
+                names.append(f"{col}_hours_since")
 
         return names
 
@@ -264,7 +271,11 @@ class DataPreprocessor:
         replace_remaining_nan: bool = False,
     ) -> Tuple[np.ndarray, np.ndarray, int]:
         raw_df = df.copy()
-        missingness_df = self._compute_missingness_features(raw_df)
+        missingness_df = (
+            self._compute_missingness_features(raw_df)
+            if self.include_missingness_indicators
+            else pd.DataFrame(index=raw_df.index)
+        )
 
         filled_df = self.fill_missing_values(raw_df, global_median)
         filled_df = self.add_clinical_features(filled_df)
@@ -272,12 +283,18 @@ class DataPreprocessor:
 
         base_features = FEATURE_COLUMNS + CLINICAL_FEATURES
         features_raw = filled_df[base_features].to_numpy(dtype=np.float32)
-        features_miss = missingness_df.to_numpy(dtype=np.float32)
-        features = np.concatenate([features_raw, features_miss], axis=1)
+        if self.include_missingness_indicators:
+            features_miss = missingness_df.to_numpy(dtype=np.float32)
+            features = np.concatenate([features_raw, features_miss], axis=1)
+        else:
+            features = features_raw
         if replace_remaining_nan:
             features = np.nan_to_num(features, nan=0.0, posinf=0.0, neginf=0.0)
 
-        labels = filled_df["SepsisLabel"].to_numpy(dtype=np.int8)
+        if "SepsisLabel" in filled_df.columns:
+            labels = filled_df["SepsisLabel"].to_numpy(dtype=np.int8)
+        else:
+            labels = np.zeros(len(filled_df), dtype=np.int8)
         n_raw = len(base_features)
 
         return features, labels, n_raw
@@ -363,9 +380,11 @@ class DataPreprocessor:
                 window_miss = window[:, n_raw:]   # missingness features
             
                 aggregated_raw  = self.compute_features_for_window(window_raw)
-                aggregated_miss = self._aggregate_missingness_window(window_miss)
-            
-                aggregated = np.concatenate([aggregated_raw, aggregated_miss])
+                if self.include_missingness_indicators:
+                    aggregated_miss = self._aggregate_missingness_window(window_miss)
+                    aggregated = np.concatenate([aggregated_raw, aggregated_miss])
+                else:
+                    aggregated = aggregated_raw
                 X.append(aggregated)
                 group_patient_ids.append(patient.patient_id)
                 #patient_window_count += 1
@@ -373,7 +392,7 @@ class DataPreprocessor:
                 if first_onset is not None:
                 # For the label of the window, we check if there is any positive label
                 #  in the prediction horizon after the end of the window.
-                    window_labels = labels[end:end + self.prediction_horizon]
+                    window_labels = labels[end + 1:end + 1 + self.prediction_horizon]
                     Y.append(int(np.any(window_labels == 1)))
                 else:
                     Y.append(0)        
@@ -439,7 +458,7 @@ class DataPreprocessor:
                 group_patient_ids.append(patient.patient_id)
 
                 if first_onset is not None:
-                    horizon_labels = labels[end:end + self.prediction_horizon]
+                    horizon_labels = labels[end + 1:end + 1 + self.prediction_horizon]
                     Y.append(int(np.any(horizon_labels == 1)))
                 else:
                     Y.append(0)
@@ -450,11 +469,74 @@ class DataPreprocessor:
             np.array(group_patient_ids),
         )
 
+    def create_prediction_windows_from_dataframe(
+        self,
+        df: pd.DataFrame,
+        global_median: Optional[pd.Series] = None,
+    ) -> np.ndarray:
+        """
+        Builds tabular model windows for an unlabeled patient history.
+        The input rows must be in chronological order.
+        """
+        if len(df) < self.window_size:
+            raise ValueError(
+                f"Patient history has {len(df)} rows, but at least {self.window_size} are required"
+            )
+
+        features, _, n_raw = self._prepare_patient_time_series_features(
+            df,
+            global_median,
+            replace_remaining_nan=False,
+        )
+
+        X = []
+        for start in range(len(features) - self.window_size + 1):
+            window = features[start:start + self.window_size]
+            window_raw = window[:, :n_raw]
+            window_miss = window[:, n_raw:]
+            aggregated_raw = self.compute_features_for_window(window_raw)
+            if self.include_missingness_indicators:
+                aggregated_miss = self._aggregate_missingness_window(window_miss)
+                X.append(np.concatenate([aggregated_raw, aggregated_miss]))
+            else:
+                X.append(aggregated_raw)
+
+        return np.array(X, dtype=np.float32)
+
+    def create_sequence_prediction_windows_from_dataframe(
+        self,
+        df: pd.DataFrame,
+        global_median: Optional[pd.Series] = None,
+    ) -> np.ndarray:
+        """
+        Builds sequence-model windows for an unlabeled patient history.
+        The input rows must be in chronological order.
+        """
+        if len(df) < self.window_size:
+            raise ValueError(
+                f"Patient history has {len(df)} rows, but at least {self.window_size} are required"
+            )
+
+        features, _, _ = self._prepare_patient_time_series_features(
+            df,
+            global_median,
+            replace_remaining_nan=True,
+        )
+
+        X = [
+            features[start:start + self.window_size]
+            for start in range(len(features) - self.window_size + 1)
+        ]
+        return np.array(X, dtype=np.float32)
+
     def _aggregate_missingness_window(self, miss_window: np.ndarray) -> np.ndarray:
         """
         miss_window shape: (window_size, n_miss_cols * 2)
         Columns alternate: was_missing_0, hours_since_0, was_missing_1, hours_since_1, ...
         """
+        if miss_window.size == 0:
+            return np.array([], dtype=np.float32)
+
         n_pairs = miss_window.shape[1] // 2
         results = []
     
@@ -470,84 +552,3 @@ class DataPreprocessor:
     
         return np.array(results, dtype=np.float32)
 
-'''
-
-#TEMPORARY CODE FOR DEBUGGING NAN AND INF VALUES IN CLINICAL FEATURE RATIOS.
-def main():
-
-    def print_problematic_clinical_ratios(
-        df: pd.DataFrame,
-        big_ratio_threshold: float = 1000.0,
-        max_rows: int = 10,
-    ) -> None:
-        ratio_specs = [
-            ("ShockIndex", "HR", "SBP"),
-            ("RespRatio", "Resp", "O2Sat"),
-            ("Metabolic", "Lactate", "HCO3"),
-            ("Perfusion", "MAP", "HR"),
-            ("OxygenRatio", "SaO2", "FiO2"),
-        ]
-
-        for feature_name, numerator_name, denominator_name in ratio_specs:
-            numerator = df[numerator_name]
-            denominator = df[denominator_name]
-            ratio = numerator / denominator
-
-            invalid_mask = ratio.isna() | np.isinf(ratio.to_numpy()) | (ratio.abs() > big_ratio_threshold)
-            if not invalid_mask.any():
-                continue
-
-            problematic = pd.DataFrame(
-                {
-                    "row_index": df.index,
-                    numerator_name: numerator,
-                    denominator_name: denominator,
-                    feature_name: ratio,
-                }
-            )[invalid_mask]
-
-            print(
-                f"[ClinicalFeatureDebug] {feature_name}: found {len(problematic)} problematic rows "
-                f"(NaN/Inf/abs>{big_ratio_threshold})."
-            )
-            print(problematic.head(max_rows).to_string(index=False))
-
-    data_dir = os.path.dirname(os.path.abspath(__file__))
-    dataset_path = os.path.join(data_dir, "Dataset.csv")
-
-    loader = DataLoader(dataset_path)
-    process = DataPreprocessor()
-
-    patients = loader.load_all_patients()
-    train_patients, val_patients, test_patients = process.split_patients_train_val_test(patients)
-
-    df = process.clean_values_before_fill(train_patients[0].data.copy())
-    global_means = process.compute_global_means(train_patients)
-
-    print(f"Computed global means for imputation:\n{global_means}\n")
-
-    # Temporary debug: inspect one patient before window creation.
-    if train_patients:
-        debug_patient = train_patients[0]
-        debug_df = process.fill_missing_values(debug_patient.data.copy(), global_means)
-        print(f"Running ratio debug for patient {debug_patient.patient_id}")
-        print_problematic_clinical_ratios(debug_df, big_ratio_threshold=1000.0)
-
-    X_train_2, Y_train_2, group_patient_ids_train = process.create_windows(train_patients, global_means)
-   
-    #I want to print the numerator and denominator of the clinical feature for entries that are NaN or a 
-    #really big number
-
-    # X_train_2 is a NumPy matrix of engineered windows, not a raw DataFrame.
-    # Keep ratio debug on patient DataFrames above.
-
-    for patient in train_patients:
-        patient_df = process.fill_missing_values(patient.data.copy(), global_means)
-        print_problematic_clinical_ratios(patient_df, big_ratio_threshold=1000.0)
-
-if __name__ == "__main__":
-    main()
-'''
-
-
-    
