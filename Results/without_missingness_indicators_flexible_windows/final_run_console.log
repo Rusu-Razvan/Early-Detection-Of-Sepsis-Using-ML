@@ -1,0 +1,1228 @@
+Writing final run log to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\final_run_console.log
+
+Missingness indicators: disabled
+
+Window mode: flexible
+Minimum history hours: 6
+
+Experiment results directory: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows
+
+Path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Data\Dataset.csv
+
+Loading precomputed data
+
+Loaded precomputed data
+
+
+==========================================================================================
+ Running XGBoost (2 consecutive windows) pipeline
+==========================================================================================
+
+Training XGBoost (2 consecutive windows)...
+
+Finding optimal patient-level threshold for XGBoost (2 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.400062620639801 with precision 0.09502923976608187 and recall 0.8
+Patient-level validation at chosen threshold: precision=0.0950, recall=0.8000
+XGBoost (2 consecutive windows) evaluation with 2 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.01781095191836357
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      0.59      0.74    192763
+           1       0.05      0.80      0.09      4934
+
+    accuracy                           0.59    197697
+   macro avg       0.52      0.69      0.41    197697
+weighted avg       0.97      0.59      0.72    197697
+
+Confusion Matrix:
+[[112933  79830]
+ [  1006   3928]]
+ROC AUC Score:
+0.7724028102616736
+PR AUC Score:
+0.08531639936803888
+Brier Score:
+0.023512373760475058
+ECE (bins=15):
+0.0017725170742378567
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\xgboost_(2_consecutive_windows)_xgboost_cw2_window_reliability.png
+Window-level bootstrap auroc CI: (0.7668502928689539, 0.7726986733461815, 0.7786198989572284)
+Window-level bootstrap auprc CI: (0.08087270361282158, 0.08531639936803888, 0.08935465453709812)
+Window-level bootstrap brier CI: (0.02273910136295186, 0.023512373760475058, 0.02411394584558074)
+Window-level bootstrap ece CI: (0.0012805395761310654, 0.0017725170742378567, 0.002410562517448026)
+
+Patient-level evaluation:
+Patients evaluated: 5941
+Patient alert rule: 2 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.49      0.65      5611
+           1       0.09      0.82      0.16       330
+
+    accuracy                           0.51      5941
+   macro avg       0.53      0.66      0.41      5941
+weighted avg       0.93      0.51      0.63      5941
+
+Patient-level Confusion Matrix:
+[[2758 2853]
+ [  59  271]]
+Patient-level ROC AUC Score:
+0.7485215728844317
+Patient-level PR AUC Score:
+0.19939055981660567
+Patient-level Brier Score:
+0.04962095569493
+Patient-level ECE (bins=15):
+0.023565904724643986
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\xgboost_(2_consecutive_windows)_xgboost_cw2_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.7230206146735951, 0.7491063648342389, 0.7708568765675479)
+Patient-level bootstrap auprc CI: (0.15394698414297908, 0.19939055981660567, 0.2413857973509171)
+Patient-level bootstrap brier CI: (0.04519198638834188, 0.04962095569493, 0.0546525758467105)
+Patient-level bootstrap ece CI: (0.019154244033640768, 0.023565904724643986, 0.02938445666047603)
+
+==========================================================================================
+ Running XGBoost (3 consecutive windows) pipeline
+==========================================================================================
+
+Finding optimal patient-level threshold for XGBoost (3 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.3672031760215759 with precision 0.08934707903780069 and recall 0.8
+Patient-level validation at chosen threshold: precision=0.0893, recall=0.8000
+XGBoost (3 consecutive windows) evaluation with 3 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.01781095191836357
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      0.59      0.74    192763
+           1       0.05      0.80      0.09      4934
+
+    accuracy                           0.59    197697
+   macro avg       0.52      0.69      0.41    197697
+weighted avg       0.97      0.59      0.72    197697
+
+Confusion Matrix:
+[[112933  79830]
+ [  1006   3928]]
+ROC AUC Score:
+0.7724028102616736
+PR AUC Score:
+0.08531639936803888
+Brier Score:
+0.023512373760475058
+ECE (bins=15):
+0.0017725170742378567
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\xgboost_(3_consecutive_windows)_xgboost_cw3_window_reliability.png
+Window-level bootstrap auroc CI: (0.7668502928689539, 0.7726986733461815, 0.7786198989572284)
+Window-level bootstrap auprc CI: (0.08087270361282158, 0.08531639936803888, 0.08935465453709812)
+Window-level bootstrap brier CI: (0.02273910136295186, 0.023512373760475058, 0.02411394584558074)
+Window-level bootstrap ece CI: (0.0012805395761310654, 0.0017725170742378567, 0.002410562517448026)
+
+Patient-level evaluation:
+Patients evaluated: 5941
+Patient alert rule: 3 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.51      0.67      5611
+           1       0.09      0.82      0.16       330
+
+    accuracy                           0.53      5941
+   macro avg       0.53      0.67      0.42      5941
+weighted avg       0.93      0.53      0.65      5941
+
+Patient-level Confusion Matrix:
+[[2888 2723]
+ [  60  270]]
+Patient-level ROC AUC Score:
+0.7463186489741472
+Patient-level PR AUC Score:
+0.1961660790250426
+Patient-level Brier Score:
+0.04978615704564367
+Patient-level ECE (bins=15):
+0.0253001951717837
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\xgboost_(3_consecutive_windows)_xgboost_cw3_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.723364882820552, 0.7475888855207009, 0.7707092528612965)
+Patient-level bootstrap auprc CI: (0.15172647457750357, 0.1961660790250426, 0.24556274644659382)
+Patient-level bootstrap brier CI: (0.045317237520252504, 0.04978615704564367, 0.05486727932244205)
+Patient-level bootstrap ece CI: (0.020853611099394966, 0.0253001951717837, 0.031059440784595264)
+
+==========================================================================================
+ Running XGBoost (4 consecutive windows) pipeline
+==========================================================================================
+
+Finding optimal patient-level threshold for XGBoost (4 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.3672031760215759 with precision 0.09269162210338681 and recall 0.8
+Patient-level validation at chosen threshold: precision=0.0927, recall=0.8000
+XGBoost (4 consecutive windows) evaluation with 4 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.01781095191836357
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      0.59      0.74    192763
+           1       0.05      0.80      0.09      4934
+
+    accuracy                           0.59    197697
+   macro avg       0.52      0.69      0.41    197697
+weighted avg       0.97      0.59      0.72    197697
+
+Confusion Matrix:
+[[112933  79830]
+ [  1006   3928]]
+ROC AUC Score:
+0.7724028102616736
+PR AUC Score:
+0.08531639936803888
+Brier Score:
+0.023512373760475058
+ECE (bins=15):
+0.0017725170742378567
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\xgboost_(4_consecutive_windows)_xgboost_cw4_window_reliability.png
+Window-level bootstrap auroc CI: (0.7668502928689539, 0.7726986733461815, 0.7786198989572284)
+Window-level bootstrap auprc CI: (0.08087270361282158, 0.08531639936803888, 0.08935465453709812)
+Window-level bootstrap brier CI: (0.02273910136295186, 0.023512373760475058, 0.02411394584558074)
+Window-level bootstrap ece CI: (0.0012805395761310654, 0.0017725170742378567, 0.002410562517448026)
+
+Patient-level evaluation:
+Patients evaluated: 5941
+Patient alert rule: 4 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.53      0.69      5611
+           1       0.09      0.79      0.16       330
+
+    accuracy                           0.55      5941
+   macro avg       0.53      0.66      0.43      5941
+weighted avg       0.93      0.55      0.66      5941
+
+Patient-level Confusion Matrix:
+[[2995 2616]
+ [  69  261]]
+Patient-level ROC AUC Score:
+0.7494148398978198
+Patient-level PR AUC Score:
+0.20450920150788757
+Patient-level Brier Score:
+0.049884014257449656
+Patient-level ECE (bins=15):
+0.026979069416955184
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\xgboost_(4_consecutive_windows)_xgboost_cw4_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.7269773104230999, 0.7501580940541819, 0.7735142934953908)
+Patient-level bootstrap auprc CI: (0.15730517178270126, 0.20450920150788757, 0.25630335545280614)
+Patient-level bootstrap brier CI: (0.045373663244485614, 0.049884014257449656, 0.05493669415622274)
+Patient-level bootstrap ece CI: (0.02252605574434459, 0.026979069416955184, 0.03277401234354541)
+Saved XGBoost metrics to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\metrics\xgboost_metrics.json
+
+Saved XGBoost model artifact to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\models\xgboost.pkl
+
+XGBoost SHAP artifacts:
+  shap_root: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\xgboost
+  version: Version_3
+  version_dir: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\xgboost\Version_3
+  shap_values_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\xgboost\Version_3\values\xgboost_shap_values.npy
+  base_values_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\xgboost\Version_3\values\xgboost_shap_base_values.npy
+  feature_importance_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\xgboost\Version_3\values\xgboost_feature_importance.csv
+  global_bar_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\xgboost\Version_3\plots\xgboost_global_bar_top_10.png
+  beeswarm_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\xgboost\Version_3\plots\xgboost_beeswarm_top_10.png
+  waterfall_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\xgboost\Version_3\plots\xgboost_waterfall_highest_risk_sample_top_10.png
+  focused_global_bar_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\xgboost\Version_3\plots\xgboost_global_bar_top_10_focused_no_other_features.png
+  focused_beeswarm_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\xgboost\Version_3\plots\xgboost_beeswarm_top_10_focused_no_other_features.png
+  focused_waterfall_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\xgboost\Version_3\plots\xgboost_waterfall_highest_risk_sample_top_10_focused_no_other_features.png
+  global_bar_plot_paths: {"top_5": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\xgboost\\Version_3\\plots\\xgboost_global_bar_top_5.png", "top_10": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\xgboost\\Version_3\\plots\\xgboost_global_bar_top_10.png", "top_20": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\xgboost\\Version_3\\plots\\xgboost_global_bar_top_20.png"}
+  beeswarm_plot_paths: {"top_5": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\xgboost\\Version_3\\plots\\xgboost_beeswarm_top_5.png", "top_10": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\xgboost\\Version_3\\plots\\xgboost_beeswarm_top_10.png", "top_20": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\xgboost\\Version_3\\plots\\xgboost_beeswarm_top_20.png"}
+  waterfall_plot_paths: {"top_5": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\xgboost\\Version_3\\plots\\xgboost_waterfall_highest_risk_sample_top_5.png", "top_10": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\xgboost\\Version_3\\plots\\xgboost_waterfall_highest_risk_sample_top_10.png", "top_20": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\xgboost\\Version_3\\plots\\xgboost_waterfall_highest_risk_sample_top_20.png"}
+  focused_global_bar_plot_paths: {"top_5": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\xgboost\\Version_3\\plots\\xgboost_global_bar_top_5_focused_no_other_features.png", "top_10": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\xgboost\\Version_3\\plots\\xgboost_global_bar_top_10_focused_no_other_features.png", "top_20": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\xgboost\\Version_3\\plots\\xgboost_global_bar_top_20_focused_no_other_features.png"}
+  focused_beeswarm_plot_paths: {"top_5": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\xgboost\\Version_3\\plots\\xgboost_beeswarm_top_5_focused_no_other_features.png", "top_10": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\xgboost\\Version_3\\plots\\xgboost_beeswarm_top_10_focused_no_other_features.png", "top_20": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\xgboost\\Version_3\\plots\\xgboost_beeswarm_top_20_focused_no_other_features.png"}
+  focused_waterfall_plot_paths: {"top_5": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\xgboost\\Version_3\\plots\\xgboost_waterfall_highest_risk_sample_top_5_focused_no_other_features.png", "top_10": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\xgboost\\Version_3\\plots\\xgboost_waterfall_highest_risk_sample_top_10_focused_no_other_features.png", "top_20": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\xgboost\\Version_3\\plots\\xgboost_waterfall_highest_risk_sample_top_20_focused_no_other_features.png"}
+  notes_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\xgboost\Version_3\version_notes.txt
+  manifest_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\xgboost\Version_3\manifest.json
+  used_saved_values: False
+  explainer_used: xgboost.pred_contribs fallback (SHAP/XGBoost compatibility issue)
+  explained_instances: 300
+  top_n_features: 10
+  plot_top_n_features: [5, 10, 20]
+
+==========================================================================================
+ Running Random Forest (2 consecutive windows) pipeline
+==========================================================================================
+
+Training Random Forest (2 consecutive windows)...
+
+Finding optimal patient-level threshold for Random Forest (2 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.10336171090602875 with precision 0.10483870967741936 and recall 0.8
+Patient-level validation at chosen threshold: precision=0.1048, recall=0.8000
+Random Forest (2 consecutive windows) evaluation with 2 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.030363636363636363
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      0.74      0.84    192763
+           1       0.06      0.66      0.11      4934
+
+    accuracy                           0.73    197697
+   macro avg       0.52      0.70      0.48    197697
+weighted avg       0.97      0.73      0.83    197697
+
+Confusion Matrix:
+[[141793  50970]
+ [  1679   3255]]
+ROC AUC Score:
+0.7755483008983263
+PR AUC Score:
+0.09529529515960009
+Brier Score:
+0.023384251266895462
+ECE (bins=15):
+0.0013705624336272473
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\random_forest_(2_consecutive_windows)_random_forest_cw2_window_reliability.png
+Window-level bootstrap auroc CI: (0.7709335542566405, 0.7758193888932592, 0.7810329127845436)
+Window-level bootstrap auprc CI: (0.09002996734286736, 0.09529529515960009, 0.10097283634543969)
+Window-level bootstrap brier CI: (0.022587041637476032, 0.023384251266895462, 0.023999488362733884)
+Window-level bootstrap ece CI: (0.0008137061174293223, 0.0013705624336272473, 0.0020784485727698477)
+
+Patient-level evaluation:
+Patients evaluated: 5941
+Patient alert rule: 2 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.61      0.75      5611
+           1       0.10      0.75      0.18       330
+
+    accuracy                           0.62      5941
+   macro avg       0.54      0.68      0.46      5941
+weighted avg       0.93      0.62      0.72      5941
+
+Patient-level Confusion Matrix:
+[[3405 2206]
+ [  81  249]]
+Patient-level ROC AUC Score:
+0.7622589286196485
+Patient-level PR AUC Score:
+0.19881179506871205
+Patient-level Brier Score:
+0.04922708744241696
+Patient-level ECE (bins=15):
+0.019713803516099523
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\random_forest_(2_consecutive_windows)_random_forest_cw2_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.7380109608414881, 0.763422556094544, 0.7818730107273448)
+Patient-level bootstrap auprc CI: (0.16284006595614609, 0.19881179506871205, 0.2399546875575669)
+Patient-level bootstrap brier CI: (0.04501412435282525, 0.04922708744241696, 0.054200909360847566)
+Patient-level bootstrap ece CI: (0.015093328550005617, 0.019713803516099523, 0.02543497841370284)
+
+==========================================================================================
+ Running Random Forest (3 consecutive windows) pipeline
+==========================================================================================
+
+Finding optimal patient-level threshold for Random Forest (3 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.09145627170801163 with precision 0.10089251067132324 and recall 0.8
+Patient-level validation at chosen threshold: precision=0.1009, recall=0.8000
+Random Forest (3 consecutive windows) evaluation with 3 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.024143835616438358
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      0.65      0.79    192763
+           1       0.05      0.74      0.10      4934
+
+    accuracy                           0.65    197697
+   macro avg       0.52      0.70      0.44    197697
+weighted avg       0.97      0.65      0.77    197697
+
+Confusion Matrix:
+[[125528  67235]
+ [  1282   3652]]
+ROC AUC Score:
+0.7755483008983263
+PR AUC Score:
+0.09529529515960009
+Brier Score:
+0.023384251266895466
+ECE (bins=15):
+0.0013705624336272494
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\random_forest_(3_consecutive_windows)_random_forest_cw3_window_reliability.png
+Window-level bootstrap auroc CI: (0.7709335542566405, 0.7758193888932592, 0.7810329127845436)
+Window-level bootstrap auprc CI: (0.09002996734286736, 0.09529529515960009, 0.10097283634543969)
+Window-level bootstrap brier CI: (0.022587041637476032, 0.023384251266895466, 0.023999488362733894)
+Window-level bootstrap ece CI: (0.0008137061174293223, 0.0013705624336272494, 0.0020784485727698473)
+
+Patient-level evaluation:
+Patients evaluated: 5941
+Patient alert rule: 3 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.56      0.72      5611
+           1       0.10      0.81      0.18       330
+
+    accuracy                           0.58      5941
+   macro avg       0.54      0.69      0.45      5941
+weighted avg       0.93      0.58      0.69      5941
+
+Patient-level Confusion Matrix:
+[[3162 2449]
+ [  63  267]]
+Patient-level ROC AUC Score:
+0.7641837192095613
+Patient-level PR AUC Score:
+0.2103624426082737
+Patient-level Brier Score:
+0.04934621337569391
+Patient-level ECE (bins=15):
+0.02388072080572854
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\random_forest_(3_consecutive_windows)_random_forest_cw3_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.7410479168878493, 0.7661723064547772, 0.7837290308397848)
+Patient-level bootstrap auprc CI: (0.16986394840880037, 0.2103624426082737, 0.2511422006961461)
+Patient-level bootstrap brier CI: (0.045127606935537495, 0.04934621337569391, 0.05438481701902573)
+Patient-level bootstrap ece CI: (0.019851571725573607, 0.02388072080572854, 0.03008711151771056)
+
+==========================================================================================
+ Running Random Forest (4 consecutive windows) pipeline
+==========================================================================================
+
+Finding optimal patient-level threshold for Random Forest (4 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.08702961355447769 with precision 0.10354440461967343 and recall 0.8
+Patient-level validation at chosen threshold: precision=0.1035, recall=0.8000
+Random Forest (4 consecutive windows) evaluation with 4 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.024143835616438358
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      0.65      0.79    192763
+           1       0.05      0.74      0.10      4934
+
+    accuracy                           0.65    197697
+   macro avg       0.52      0.70      0.44    197697
+weighted avg       0.97      0.65      0.77    197697
+
+Confusion Matrix:
+[[125528  67235]
+ [  1282   3652]]
+ROC AUC Score:
+0.7755483008983263
+PR AUC Score:
+0.09529529515960009
+Brier Score:
+0.023384251266895466
+ECE (bins=15):
+0.0013705624336272449
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\random_forest_(4_consecutive_windows)_random_forest_cw4_window_reliability.png
+Window-level bootstrap auroc CI: (0.7709335542566405, 0.7758193888932592, 0.7810329127845436)
+Window-level bootstrap auprc CI: (0.09002996734286736, 0.09529529515960009, 0.10097283634543969)
+Window-level bootstrap brier CI: (0.022587041637476032, 0.023384251266895466, 0.023999488362733894)
+Window-level bootstrap ece CI: (0.0008137061174293215, 0.0013705624336272449, 0.002078448572769844)
+
+Patient-level evaluation:
+Patients evaluated: 5941
+Patient alert rule: 4 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.60      0.74      5611
+           1       0.10      0.77      0.18       330
+
+    accuracy                           0.61      5941
+   macro avg       0.54      0.68      0.46      5941
+weighted avg       0.93      0.61      0.71      5941
+
+Patient-level Confusion Matrix:
+[[3374 2237]
+ [  77  253]]
+Patient-level ROC AUC Score:
+0.7702086809999839
+Patient-level PR AUC Score:
+0.22417531762526505
+Patient-level Brier Score:
+0.04940796293408317
+Patient-level ECE (bins=15):
+0.026643802656520436
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\random_forest_(4_consecutive_windows)_random_forest_cw4_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.747678937180105, 0.7720322942648413, 0.7899896189045595)
+Patient-level bootstrap auprc CI: (0.18034520545006433, 0.22417531762526505, 0.2679328380997019)
+Patient-level bootstrap brier CI: (0.04519395345896848, 0.04940796293408317, 0.054376033619373654)
+Patient-level bootstrap ece CI: (0.022361632851219726, 0.026643802656520436, 0.032338640461087774)
+Saved Random Forest metrics to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\metrics\random_forest_metrics.json
+
+Saved Random Forest model artifact to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\models\random_forest.pkl
+
+  5%|=                   | 29/600 [00:11<03:36]         5%|=                   | 32/600 [00:12<03:32]         6%|=                   | 35/600 [00:13<03:29]         6%|=                   | 37/600 [00:14<03:33]         7%|=                   | 40/600 [00:15<03:30]         7%|=                   | 43/600 [00:16<03:27]         8%|==                  | 45/600 [00:17<03:29]         8%|==                  | 48/600 [00:18<03:27]         8%|==                  | 51/600 [00:19<03:24]         9%|==                  | 54/600 [00:20<03:22]        10%|==                  | 57/600 [00:21<03:20]        10%|==                  | 60/600 [00:22<03:18]        10%|==                  | 63/600 [00:23<03:16]        11%|==                  | 65/600 [00:24<03:17]        11%|==                  | 68/600 [00:25<03:15]        12%|==                  | 70/600 [00:26<03:16]        12%|==                  | 73/600 [00:27<03:14]        13%|===                 | 76/600 [00:28<03:13]        13%|===                 | 79/600 [00:29<03:11]        14%|===                 | 81/600 [00:30<03:12]        14%|===                 | 84/600 [00:31<03:10]        14%|===                 | 87/600 [00:32<03:08]        15%|===                 | 90/600 [00:33<03:07]        16%|===                 | 93/600 [00:34<03:05]        16%|===                 | 96/600 [00:35<03:03]        16%|===                 | 99/600 [00:36<03:02]        17%|===                 | 102/600 [00:37<03:00]        17%|===                 | 104/600 [00:38<03:01]        18%|====                | 107/600 [00:39<02:59]        18%|====                | 110/600 [00:40<02:58]        19%|====                | 112/600 [00:41<02:58]        19%|====                | 115/600 [00:42<02:57]        20%|====                | 118/600 [00:43<02:55]        20%|====                | 121/600 [00:44<02:54]        20%|====                | 123/600 [00:45<02:54]        21%|====                | 126/600 [00:46<02:53]        22%|====                | 129/600 [00:47<02:51]        22%|====                | 132/600 [00:48<02:50]        22%|=====               | 135/600 [00:49<02:48]        23%|=====               | 138/600 [00:50<02:47]        23%|=====               | 140/600 [00:51<02:47]        24%|=====               | 143/600 [00:52<02:46]        24%|=====               | 146/600 [00:53<02:44]        25%|=====               | 149/600 [00:54<02:43]        25%|=====               | 152/600 [00:55<02:42]        26%|=====               | 155/600 [00:56<02:40]        26%|=====               | 158/600 [00:57<02:39]        27%|=====               | 161/600 [00:58<02:38]        27%|=====               | 164/600 [00:59<02:36]        28%|======              | 167/600 [01:00<02:35]        28%|======              | 169/600 [01:01<02:35]        29%|======              | 172/600 [01:02<02:34]        29%|======              | 175/600 [01:03<02:33]        30%|======              | 177/600 [01:04<02:32]        30%|======              | 180/600 [01:05<02:31]        30%|======              | 183/600 [01:06<02:30]        31%|======              | 185/600 [01:07<02:30]        31%|======              | 187/600 [01:08<02:30]        32%|======              | 190/600 [01:09<02:28]        32%|======              | 193/600 [01:10<02:27]        32%|=======             | 195/600 [01:11<02:27]        33%|=======             | 197/600 [01:12<02:27]        33%|=======             | 200/600 [01:13<02:26]        34%|=======             | 201/600 [01:14<02:26]        34%|=======             | 204/600 [01:15<02:25]        34%|=======             | 206/600 [01:16<02:25]        35%|=======             | 208/600 [01:17<02:25]        35%|=======             | 211/600 [01:18<02:23]        36%|=======             | 213/600 [01:19<02:23]        36%|=======             | 216/600 [01:20<02:22]        36%|=======             | 219/600 [01:21<02:20]        37%|=======             | 222/600 [01:22<02:19]        37%|=======             | 224/600 [01:23<02:19]        38%|========            | 226/600 [01:24<02:19]        38%|========            | 228/600 [01:25<02:18]        38%|========            | 231/600 [01:26<02:17]        39%|========            | 233/600 [01:27<02:17]        39%|========            | 236/600 [01:28<02:15]        40%|========            | 239/600 [01:29<02:14]        40%|========            | 242/600 [01:30<02:13]        41%|========            | 244/600 [01:31<02:12]        41%|========            | 247/600 [01:32<02:11]        42%|========            | 249/600 [01:33<02:11]        42%|========            | 252/600 [01:34<02:09]        42%|========            | 254/600 [01:35<02:09]        43%|=========           | 256/600 [01:36<02:08]        43%|=========           | 258/600 [01:37<02:08]        44%|=========           | 261/600 [01:38<02:07]        44%|=========           | 263/600 [01:39<02:06]        44%|=========           | 265/600 [01:40<02:06]        44%|=========           | 267/600 [01:41<02:05]        45%|=========           | 269/600 [01:42<02:05]        45%|=========           | 271/600 [01:43<02:05]        45%|=========           | 272/600 [01:44<02:05]        46%|=========           | 274/600 [01:45<02:04]        46%|=========           | 275/600 [01:46<02:05]        46%|=========           | 277/600 [01:47<02:04]        46%|=========           | 279/600 [01:48<02:04]        47%|=========           | 281/600 [01:49<02:03]        47%|=========           | 283/600 [01:50<02:03]        48%|==========          | 285/600 [01:51<02:02]        48%|==========          | 287/600 [01:52<02:02]        48%|==========          | 289/600 [01:53<02:01]        49%|==========          | 292/600 [01:54<02:00]        49%|==========          | 294/600 [01:55<01:59]        49%|==========          | 296/600 [01:56<01:59]        50%|==========          | 298/600 [01:57<01:58]        50%|==========          | 300/600 [01:58<01:58]        50%|==========          | 303/600 [01:59<01:56]        51%|==========          | 305/600 [02:00<01:56]        51%|==========          | 307/600 [02:01<01:55]        52%|==========          | 309/600 [02:02<01:54]        52%|==========          | 312/600 [02:03<01:53]        52%|==========          | 313/600 [02:04<01:53]        52%|===========         | 315/600 [02:05<01:53]        53%|===========         | 318/600 [02:06<01:51]        54%|===========         | 321/600 [02:07<01:50]        54%|===========         | 323/600 [02:08<01:49]        54%|===========         | 325/600 [02:09<01:49]        55%|===========         | 327/600 [02:10<01:48]        55%|===========         | 329/600 [02:11<01:47]        55%|===========         | 331/600 [02:12<01:47]        56%|===========         | 333/600 [02:13<01:46]        56%|===========         | 335/600 [02:14<01:46]        56%|===========         | 337/600 [02:15<01:45]        56%|===========         | 339/600 [02:16<01:44]        57%|===========         | 341/600 [02:17<01:44]        57%|===========         | 343/600 [02:18<01:43]        57%|============        | 345/600 [02:19<01:42]        58%|============        | 347/600 [02:20<01:42]        58%|============        | 349/600 [02:21<01:41]        59%|============        | 352/600 [02:22<01:40]        59%|============        | 354/600 [02:23<01:39]        59%|============        | 356/600 [02:24<01:38]        60%|============        | 359/600 [02:25<01:37]        60%|============        | 361/600 [02:26<01:36]        60%|============        | 363/600 [02:27<01:35]        61%|============        | 365/600 [02:28<01:35]        61%|============        | 368/600 [02:29<01:33]        62%|============        | 370/600 [02:30<01:33]        62%|============        | 373/600 [02:31<01:31]        63%|=============       | 376/600 [02:32<01:30]        63%|=============       | 378/600 [02:33<01:29]        63%|=============       | 380/600 [02:34<01:29]        64%|=============       | 383/600 [02:35<01:27]        64%|=============       | 386/600 [02:36<01:26]        65%|=============       | 389/600 [02:37<01:25]        65%|=============       | 391/600 [02:38<01:24]        66%|=============       | 394/600 [02:39<01:23]        66%|=============       | 397/600 [02:40<01:21]        67%|=============       | 400/600 [02:41<01:20]        67%|=============       | 403/600 [02:42<01:19]        68%|==============      | 405/600 [02:43<01:18]        68%|==============      | 407/600 [02:44<01:17]        68%|==============      | 409/600 [02:45<01:17]        69%|==============      | 412/600 [02:46<01:15]        69%|==============      | 415/600 [02:47<01:14]        70%|==============      | 417/600 [02:48<01:13]        70%|==============      | 419/600 [02:49<01:13]        70%|==============      | 422/600 [02:50<01:11]        71%|==============      | 424/600 [02:51<01:10]        71%|==============      | 427/600 [02:52<01:09]        72%|==============      | 430/600 [02:53<01:08]        72%|==============      | 432/600 [02:54<01:07]        72%|===============     | 435/600 [02:55<01:06]        73%|===============     | 438/600 [02:56<01:05]        73%|===============     | 440/600 [02:57<01:04]        74%|===============     | 443/600 [02:58<01:03]        74%|===============     | 445/600 [02:59<01:02]        75%|===============     | 449/600 [03:00<01:00]        75%|===============     | 451/600 [03:01<00:59]        76%|===============     | 455/600 [03:02<00:58]        76%|===============     | 457/600 [03:03<00:57]        77%|===============     | 460/600 [03:04<00:55]        77%|===============     | 462/600 [03:05<00:55]        78%|================    | 465/600 [03:06<00:54]        78%|================    | 467/600 [03:07<00:53]        78%|================    | 469/600 [03:08<00:52]        78%|================    | 471/600 [03:09<00:51]        79%|================    | 473/600 [03:10<00:51]        79%|================    | 475/600 [03:11<00:50]        80%|================    | 478/600 [03:12<00:49]        80%|================    | 480/600 [03:13<00:48]        80%|================    | 483/600 [03:14<00:46]        81%|================    | 485/600 [03:15<00:46]        81%|================    | 487/600 [03:16<00:45]        82%|================    | 489/600 [03:17<00:44]        82%|================    | 492/600 [03:18<00:43]        82%|=================   | 495/600 [03:19<00:42]        83%|=================   | 496/600 [03:20<00:41]        83%|=================   | 500/600 [03:21<00:40]        84%|=================   | 501/600 [03:22<00:39]        84%|=================   | 504/600 [03:23<00:38]        84%|=================   | 507/600 [03:24<00:37]        85%|=================   | 509/600 [03:25<00:36]        85%|=================   | 511/600 [03:26<00:35]        86%|=================   | 514/600 [03:27<00:34]        86%|=================   | 517/600 [03:28<00:33]        86%|=================   | 519/600 [03:29<00:32]        87%|=================   | 522/600 [03:30<00:31]        88%|==================  | 525/600 [03:31<00:30]        88%|==================  | 527/600 [03:32<00:29]        88%|==================  | 530/600 [03:33<00:28]        89%|==================  | 533/600 [03:34<00:26]        89%|==================  | 536/600 [03:35<00:25]        90%|==================  | 539/600 [03:36<00:24]        90%|==================  | 542/600 [03:37<00:23]        91%|==================  | 544/600 [03:38<00:22]        91%|==================  | 547/600 [03:39<00:21]        92%|==================  | 549/600 [03:40<00:20]        92%|==================  | 552/600 [03:41<00:19]        92%|=================== | 555/600 [03:42<00:18]        93%|=================== | 558/600 [03:43<00:16]        93%|=================== | 560/600 [03:44<00:16]        94%|=================== | 563/600 [03:45<00:14]        94%|=================== | 566/600 [03:46<00:13]        95%|=================== | 568/600 [03:47<00:12]        95%|=================== | 571/600 [03:48<00:11]        96%|=================== | 573/600 [03:49<00:10]        96%|=================== | 575/600 [03:50<00:10]        96%|=================== | 577/600 [03:51<00:09]        97%|=================== | 581/600 [03:52<00:07]        97%|=================== | 583/600 [03:53<00:06]        98%|===================| 585/600 [03:54<00:06]        98%|===================| 587/600 [03:55<00:05]        98%|===================| 590/600 [03:56<00:04]        99%|===================| 592/600 [03:57<00:03]        99%|===================| 595/600 [03:58<00:02]       100%|===================| 598/600 [03:59<00:00]       Random Forest SHAP artifacts:
+  shap_root: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\random_forest
+  version: Version_3
+  version_dir: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\random_forest\Version_3
+  shap_values_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\random_forest\Version_3\values\random_forest_shap_values.npy
+  base_values_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\random_forest\Version_3\values\random_forest_shap_base_values.npy
+  feature_importance_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\random_forest\Version_3\values\random_forest_feature_importance.csv
+  global_bar_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\random_forest\Version_3\plots\random_forest_global_bar_top_10.png
+  beeswarm_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\random_forest\Version_3\plots\random_forest_beeswarm_top_10.png
+  waterfall_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\random_forest\Version_3\plots\random_forest_waterfall_highest_risk_sample_top_10.png
+  focused_global_bar_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\random_forest\Version_3\plots\random_forest_global_bar_top_10_focused_no_other_features.png
+  focused_beeswarm_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\random_forest\Version_3\plots\random_forest_beeswarm_top_10_focused_no_other_features.png
+  focused_waterfall_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\random_forest\Version_3\plots\random_forest_waterfall_highest_risk_sample_top_10_focused_no_other_features.png
+  global_bar_plot_paths: {"top_5": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\random_forest\\Version_3\\plots\\random_forest_global_bar_top_5.png", "top_10": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\random_forest\\Version_3\\plots\\random_forest_global_bar_top_10.png", "top_20": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\random_forest\\Version_3\\plots\\random_forest_global_bar_top_20.png"}
+  beeswarm_plot_paths: {"top_5": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\random_forest\\Version_3\\plots\\random_forest_beeswarm_top_5.png", "top_10": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\random_forest\\Version_3\\plots\\random_forest_beeswarm_top_10.png", "top_20": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\random_forest\\Version_3\\plots\\random_forest_beeswarm_top_20.png"}
+  waterfall_plot_paths: {"top_5": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\random_forest\\Version_3\\plots\\random_forest_waterfall_highest_risk_sample_top_5.png", "top_10": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\random_forest\\Version_3\\plots\\random_forest_waterfall_highest_risk_sample_top_10.png", "top_20": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\random_forest\\Version_3\\plots\\random_forest_waterfall_highest_risk_sample_top_20.png"}
+  focused_global_bar_plot_paths: {"top_5": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\random_forest\\Version_3\\plots\\random_forest_global_bar_top_5_focused_no_other_features.png", "top_10": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\random_forest\\Version_3\\plots\\random_forest_global_bar_top_10_focused_no_other_features.png", "top_20": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\random_forest\\Version_3\\plots\\random_forest_global_bar_top_20_focused_no_other_features.png"}
+  focused_beeswarm_plot_paths: {"top_5": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\random_forest\\Version_3\\plots\\random_forest_beeswarm_top_5_focused_no_other_features.png", "top_10": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\random_forest\\Version_3\\plots\\random_forest_beeswarm_top_10_focused_no_other_features.png", "top_20": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\random_forest\\Version_3\\plots\\random_forest_beeswarm_top_20_focused_no_other_features.png"}
+  focused_waterfall_plot_paths: {"top_5": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\random_forest\\Version_3\\plots\\random_forest_waterfall_highest_risk_sample_top_5_focused_no_other_features.png", "top_10": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\random_forest\\Version_3\\plots\\random_forest_waterfall_highest_risk_sample_top_10_focused_no_other_features.png", "top_20": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\random_forest\\Version_3\\plots\\random_forest_waterfall_highest_risk_sample_top_20_focused_no_other_features.png"}
+  notes_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\random_forest\Version_3\version_notes.txt
+  manifest_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\random_forest\Version_3\manifest.json
+  used_saved_values: False
+  explainer_used: TreeExplainer
+  explained_instances: 300
+  top_n_features: 10
+  plot_top_n_features: [5, 10, 20]
+Computing sequence data
+
+Loaded 40336 patients.
+
+Split the patients into train/val/test (70/15/15)
+
+Computed global median for sequence preprocessing
+
+Creating sequence windows for patients.
+
+Sequence train patient coverage: input=28234, with_windows=27726, excluded=508
+Creating sequence windows for patients.
+
+Sequence validation patient coverage: input=6051, with_windows=5936, excluded=115
+Creating sequence windows for patients.
+
+Sequence test patient coverage: input=6051, with_windows=5941, excluded=110
+Fitting sequence scaler on train split
+
+Training U-Net end-to-end model
+
+U-Net epoch 1/8 | train_loss=0.45638 | patient_auprc=0.10474 | lr=2.00e-04
+U-Net epoch 2/8 | train_loss=0.41008 | patient_auprc=0.14374 | lr=2.00e-04
+U-Net epoch 3/8 | train_loss=0.39484 | patient_auprc=0.15342 | lr=2.00e-04
+U-Net epoch 4/8 | train_loss=0.38843 | patient_auprc=0.16831 | lr=2.00e-04
+U-Net epoch 5/8 | train_loss=0.37863 | patient_auprc=0.14905 | lr=2.00e-04
+U-Net epoch 6/8 | train_loss=0.37067 | patient_auprc=0.15077 | lr=2.00e-04
+U-Net epoch 7/8 | train_loss=0.36155 | patient_auprc=0.15182 | lr=1.00e-04
+Early stopping U-Net after 7 epochs
+Saved U-Net checkpoint to C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\unet\checkpoints\unet_poc_regularized.pt
+
+
+==========================================================================================
+ Running U-Net 1D (2 consecutive windows) pipeline
+==========================================================================================
+
+Finding optimal patient-level threshold for U-Net 1D (2 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.1334613710641861 with precision 0.10081426909654904 and recall 0.8
+Patient-level validation at chosen threshold: precision=0.1008, recall=0.8000
+U-Net 1D (2 consecutive windows) evaluation with 2 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.03630974516272545
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      0.71      0.82    192763
+           1       0.05      0.58      0.09      4934
+
+    accuracy                           0.70    197697
+   macro avg       0.52      0.64      0.46    197697
+weighted avg       0.96      0.70      0.80    197697
+
+Confusion Matrix:
+[[136067  56696]
+ [  2061   2873]]
+ROC AUC Score:
+0.6869198605365723
+PR AUC Score:
+0.05233469266276302
+Brier Score:
+0.02403464036942872
+ECE (bins=15):
+0.00043712245650743365
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\u-net_1d_(2_consecutive_windows)_unet_end_to_end_cw2_window_reliability.png
+Window-level bootstrap auroc CI: (0.6804420173446692, 0.687364364640603, 0.6927851998761089)
+Window-level bootstrap auprc CI: (0.049960672141559165, 0.05233469266276302, 0.05485661159714666)
+Window-level bootstrap brier CI: (0.023245062337851757, 0.02403464036942872, 0.024656633443248942)
+Window-level bootstrap ece CI: (0.00015312589571211163, 0.00043712245650743365, 0.0012931916312843108)
+
+Patient-level evaluation:
+Patients evaluated: 5941
+Patient alert rule: 2 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.97      0.58      0.72      5611
+           1       0.09      0.73      0.16       330
+
+    accuracy                           0.58      5941
+   macro avg       0.53      0.65      0.44      5941
+weighted avg       0.92      0.58      0.69      5941
+
+Patient-level Confusion Matrix:
+[[3231 2380]
+ [  89  241]]
+Patient-level ROC AUC Score:
+0.7218672196929192
+Patient-level PR AUC Score:
+0.1389472045195043
+Patient-level Brier Score:
+0.051181357803519
+Patient-level ECE (bins=15):
+0.021502108187890476
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\u-net_1d_(2_consecutive_windows)_unet_end_to_end_cw2_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.6863716424159448, 0.7204061689235172, 0.7475019044113796)
+Patient-level bootstrap auprc CI: (0.11615267041889649, 0.1389472045195043, 0.17344768866098692)
+Patient-level bootstrap brier CI: (0.046562177988496295, 0.051181357803519, 0.05638073998998354)
+Patient-level bootstrap ece CI: (0.016876656854891307, 0.021502108187890476, 0.02724166669590777)
+
+==========================================================================================
+ Running U-Net 1D (3 consecutive windows) pipeline
+==========================================================================================
+
+Finding optimal patient-level threshold for U-Net 1D (3 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.11794358491897583 with precision 0.0980761976612599 and recall 0.8
+Patient-level validation at chosen threshold: precision=0.0981, recall=0.8000
+U-Net 1D (3 consecutive windows) evaluation with 3 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.03128620982170105
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      0.68      0.80    192763
+           1       0.05      0.61      0.09      4934
+
+    accuracy                           0.68    197697
+   macro avg       0.52      0.64      0.44    197697
+weighted avg       0.96      0.68      0.78    197697
+
+Confusion Matrix:
+[[130447  62316]
+ [  1912   3022]]
+ROC AUC Score:
+0.6869198605365723
+PR AUC Score:
+0.05233469266276302
+Brier Score:
+0.02403464036942872
+ECE (bins=15):
+0.00043712245650743365
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\u-net_1d_(3_consecutive_windows)_unet_end_to_end_cw3_window_reliability.png
+Window-level bootstrap auroc CI: (0.6804420173446692, 0.687364364640603, 0.6927851998761089)
+Window-level bootstrap auprc CI: (0.049960672141559165, 0.05233469266276302, 0.05485661159714666)
+Window-level bootstrap brier CI: (0.023245062337851757, 0.02403464036942872, 0.024656633443248942)
+Window-level bootstrap ece CI: (0.00015312589571211163, 0.00043712245650743365, 0.0012931916312843108)
+
+Patient-level evaluation:
+Patients evaluated: 5941
+Patient alert rule: 3 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.97      0.57      0.72      5611
+           1       0.09      0.74      0.16       330
+
+    accuracy                           0.58      5941
+   macro avg       0.53      0.65      0.44      5941
+weighted avg       0.92      0.58      0.69      5941
+
+Patient-level Confusion Matrix:
+[[3187 2424]
+ [  86  244]]
+Patient-level ROC AUC Score:
+0.7239356674929657
+Patient-level PR AUC Score:
+0.14209262551504276
+Patient-level Brier Score:
+0.05124874873497437
+Patient-level ECE (bins=15):
+0.02332669435902703
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\u-net_1d_(3_consecutive_windows)_unet_end_to_end_cw3_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.6894820681209265, 0.7224679955036346, 0.7504560123973306)
+Patient-level bootstrap auprc CI: (0.11930812056828002, 0.14209262551504276, 0.17647576095181403)
+Patient-level bootstrap brier CI: (0.04661707468344411, 0.05124874873497437, 0.05644962867936078)
+Patient-level bootstrap ece CI: (0.018666474254821132, 0.02332669435902703, 0.029050940238797042)
+
+==========================================================================================
+ Running U-Net 1D (4 consecutive windows) pipeline
+==========================================================================================
+
+Finding optimal patient-level threshold for U-Net 1D (4 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.11524857580661774 with precision 0.10256410256410256 and recall 0.8
+Patient-level validation at chosen threshold: precision=0.1026, recall=0.8000
+U-Net 1D (4 consecutive windows) evaluation with 4 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.030981067568063736
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      0.67      0.80    192763
+           1       0.05      0.61      0.09      4934
+
+    accuracy                           0.67    197697
+   macro avg       0.52      0.64      0.44    197697
+weighted avg       0.96      0.67      0.78    197697
+
+Confusion Matrix:
+[[129883  62880]
+ [  1900   3034]]
+ROC AUC Score:
+0.6869198605365723
+PR AUC Score:
+0.05233469266276302
+Brier Score:
+0.02403464036942872
+ECE (bins=15):
+0.00043712245650743365
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\u-net_1d_(4_consecutive_windows)_unet_end_to_end_cw4_window_reliability.png
+Window-level bootstrap auroc CI: (0.6804420173446692, 0.687364364640603, 0.6927851998761089)
+Window-level bootstrap auprc CI: (0.049960672141559165, 0.05233469266276302, 0.05485661159714666)
+Window-level bootstrap brier CI: (0.023245062337851757, 0.02403464036942872, 0.024656633443248942)
+Window-level bootstrap ece CI: (0.00015312589571211163, 0.00043712245650743365, 0.0012931916312843108)
+
+Patient-level evaluation:
+Patients evaluated: 5941
+Patient alert rule: 4 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.97      0.59      0.74      5611
+           1       0.10      0.73      0.17       330
+
+    accuracy                           0.60      5941
+   macro avg       0.53      0.66      0.45      5941
+weighted avg       0.93      0.60      0.70      5941
+
+Patient-level Confusion Matrix:
+[[3322 2289]
+ [  88  242]]
+Patient-level ROC AUC Score:
+0.7275227772287121
+Patient-level PR AUC Score:
+0.142491282021174
+Patient-level Brier Score:
+0.05131650857162917
+Patient-level ECE (bins=15):
+0.02506393385832219
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\u-net_1d_(4_consecutive_windows)_unet_end_to_end_cw4_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.6955432004155703, 0.7262527428469616, 0.7547529863464637)
+Patient-level bootstrap auprc CI: (0.12056148775548339, 0.142491282021174, 0.17752408144216641)
+Patient-level bootstrap brier CI: (0.04669959354648849, 0.05131650857162917, 0.05653721239421719)
+Patient-level bootstrap ece CI: (0.020408596316112894, 0.02506393385832219, 0.030832619713264387)
+Saved U-Net 1D metrics to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\metrics\unet_end_to_end_metrics.json
+
+Extracting U-Net decision embeddings
+
+
+==========================================================================================
+ Running U-Net decision embeddings + XGBoost (2 consecutive windows) pipeline
+==========================================================================================
+
+Training U-Net decision embeddings + XGBoost (2 consecutive windows)...
+
+Finding optimal patient-level threshold for U-Net decision embeddings + XGBoost (2 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.5027285218238831 with precision 0.09555310547592796 and recall 0.8
+Patient-level validation at chosen threshold: precision=0.0956, recall=0.8000
+U-Net decision embeddings + XGBoost (2 consecutive windows) evaluation with 2 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.030105648562312126
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      0.64      0.78    192763
+           1       0.05      0.66      0.09      4934
+
+    accuracy                           0.65    197697
+   macro avg       0.52      0.65      0.43    197697
+weighted avg       0.96      0.65      0.76    197697
+
+Confusion Matrix:
+[[124320  68443]
+ [  1674   3260]]
+ROC AUC Score:
+0.6992516713214147
+PR AUC Score:
+0.058889690680054244
+Brier Score:
+0.02396054959160536
+ECE (bins=15):
+0.0008868822963143618
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\u-net_decision_embeddings_+_xgboost_(2_consecutive_windows)_unet_embeddings_xgboost_cw2_window_reliability.png
+Window-level bootstrap auroc CI: (0.6925194298688526, 0.699238126274782, 0.7059171090244267)
+Window-level bootstrap auprc CI: (0.05611884976063475, 0.058889690680054244, 0.062001763880278865)
+Window-level bootstrap brier CI: (0.023176209903514284, 0.02396054959160536, 0.02457110416580767)
+Window-level bootstrap ece CI: (0.00039336241650535534, 0.0008868822963143618, 0.0015533642454883146)
+
+Patient-level evaluation:
+Patients evaluated: 5941
+Patient alert rule: 2 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.97      0.53      0.68      5611
+           1       0.09      0.76      0.15       330
+
+    accuracy                           0.54      5941
+   macro avg       0.53      0.64      0.42      5941
+weighted avg       0.92      0.54      0.65      5941
+
+Patient-level Confusion Matrix:
+[[2949 2662]
+ [  79  251]]
+Patient-level ROC AUC Score:
+0.7163618001436572
+Patient-level PR AUC Score:
+0.15758072131332784
+Patient-level Brier Score:
+0.05107018423027512
+Patient-level ECE (bins=15):
+0.02361070885900028
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\u-net_decision_embeddings_+_xgboost_(2_consecutive_windows)_unet_embeddings_xgboost_cw2_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.6846850094643622, 0.7168193057686312, 0.7446800722239921)
+Patient-level bootstrap auprc CI: (0.13005356581069294, 0.15758072131332784, 0.20087364955259693)
+Patient-level bootstrap brier CI: (0.04647753498871701, 0.05107018423027512, 0.05630795115157416)
+Patient-level bootstrap ece CI: (0.018733332089470294, 0.02361070885900028, 0.029375909977427776)
+
+==========================================================================================
+ Running U-Net decision embeddings + XGBoost (3 consecutive windows) pipeline
+==========================================================================================
+
+Finding optimal patient-level threshold for U-Net decision embeddings + XGBoost (3 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.45886293053627014 with precision 0.09308986752595776 and recall 0.8
+Patient-level validation at chosen threshold: precision=0.0931, recall=0.8000
+U-Net decision embeddings + XGBoost (3 consecutive windows) evaluation with 3 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.026841018348932266
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      0.64      0.77    192763
+           1       0.04      0.67      0.08      4934
+
+    accuracy                           0.64    197697
+   macro avg       0.52      0.65      0.43    197697
+weighted avg       0.96      0.64      0.76    197697
+
+Confusion Matrix:
+[[122967  69796]
+ [  1652   3282]]
+ROC AUC Score:
+0.6992516713214147
+PR AUC Score:
+0.058889690680054244
+Brier Score:
+0.02396054959160536
+ECE (bins=15):
+0.0008868822963143618
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\u-net_decision_embeddings_+_xgboost_(3_consecutive_windows)_unet_embeddings_xgboost_cw3_window_reliability.png
+Window-level bootstrap auroc CI: (0.6925194298688526, 0.699238126274782, 0.7059171090244267)
+Window-level bootstrap auprc CI: (0.05611884976063475, 0.058889690680054244, 0.062001763880278865)
+Window-level bootstrap brier CI: (0.023176209903514284, 0.02396054959160536, 0.02457110416580767)
+Window-level bootstrap ece CI: (0.00039336241650535534, 0.0008868822963143618, 0.0015533642454883146)
+
+Patient-level evaluation:
+Patients evaluated: 5941
+Patient alert rule: 3 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.97      0.54      0.69      5611
+           1       0.09      0.75      0.16       330
+
+    accuracy                           0.55      5941
+   macro avg       0.53      0.64      0.42      5941
+weighted avg       0.92      0.55      0.66      5941
+
+Patient-level Confusion Matrix:
+[[3019 2592]
+ [  84  246]]
+Patient-level ROC AUC Score:
+0.7173379670884572
+Patient-level PR AUC Score:
+0.16209934649567675
+Patient-level Brier Score:
+0.0511350299118413
+Patient-level ECE (bins=15):
+0.025028818929571463
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\u-net_decision_embeddings_+_xgboost_(3_consecutive_windows)_unet_embeddings_xgboost_cw3_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.6842195228586826, 0.7181449773982085, 0.7465092683654112)
+Patient-level bootstrap auprc CI: (0.13455398868856694, 0.16209934649567675, 0.20558437644843586)
+Patient-level bootstrap brier CI: (0.04654374516190153, 0.0511350299118413, 0.05641436028323131)
+Patient-level bootstrap ece CI: (0.020216434463260748, 0.025028818929571463, 0.03084812706144718)
+
+==========================================================================================
+ Running U-Net decision embeddings + XGBoost (4 consecutive windows) pipeline
+==========================================================================================
+
+Finding optimal patient-level threshold for U-Net decision embeddings + XGBoost (4 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.4481361210346222 with precision 0.09558823529411764 and recall 0.8
+Patient-level validation at chosen threshold: precision=0.0956, recall=0.8000
+U-Net decision embeddings + XGBoost (4 consecutive windows) evaluation with 4 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.026193607598543167
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      0.50      0.67    192763
+           1       0.04      0.76      0.07      4934
+
+    accuracy                           0.51    197697
+   macro avg       0.51      0.63      0.37    197697
+weighted avg       0.96      0.51      0.65    197697
+
+Confusion Matrix:
+[[97253 95510]
+ [ 1198  3736]]
+ROC AUC Score:
+0.6992516713214147
+PR AUC Score:
+0.058889690680054244
+Brier Score:
+0.02396054959160536
+ECE (bins=15):
+0.0008868822963143618
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\u-net_decision_embeddings_+_xgboost_(4_consecutive_windows)_unet_embeddings_xgboost_cw4_window_reliability.png
+Window-level bootstrap auroc CI: (0.6925194298688526, 0.699238126274782, 0.7059171090244267)
+Window-level bootstrap auprc CI: (0.05611884976063475, 0.058889690680054244, 0.062001763880278865)
+Window-level bootstrap brier CI: (0.023176209903514284, 0.02396054959160536, 0.02457110416580767)
+Window-level bootstrap ece CI: (0.00039336241650535534, 0.0008868822963143618, 0.0015533642454883146)
+
+Patient-level evaluation:
+Patients evaluated: 5941
+Patient alert rule: 4 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.43      0.60      5611
+           1       0.08      0.82      0.14       330
+
+    accuracy                           0.46      5941
+   macro avg       0.53      0.63      0.37      5941
+weighted avg       0.93      0.46      0.58      5941
+
+Patient-level Confusion Matrix:
+[[2435 3176]
+ [  60  270]]
+Patient-level ROC AUC Score:
+0.720015067805123
+Patient-level PR AUC Score:
+0.16438567248493485
+Patient-level Brier Score:
+0.0512330091239249
+Patient-level ECE (bins=15):
+0.02629962887313316
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\u-net_decision_embeddings_+_xgboost_(4_consecutive_windows)_unet_embeddings_xgboost_cw4_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.688590581026381, 0.7211973820391183, 0.7482255000697388)
+Patient-level bootstrap auprc CI: (0.13579828000882332, 0.16438567248493485, 0.2106894870580025)
+Patient-level bootstrap brier CI: (0.04663255513638473, 0.0512330091239249, 0.056520449414026994)
+Patient-level bootstrap ece CI: (0.021474508399722043, 0.02629962887313316, 0.03213090281057419)
+Saved U-Net decision embeddings + XGBoost metrics to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\metrics\unet_embeddings_xgboost_metrics.json
+
+Saved U-Net decision embeddings + XGBoost model artifact to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\models\unet_embeddings_xgboost.pkl
+
+U-Net decision embeddings + XGBoost SHAP artifacts:
+  shap_root: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\unet_embeddings_xgboost
+  version: Version_1
+  version_dir: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\unet_embeddings_xgboost\Version_1
+  shap_values_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\unet_embeddings_xgboost\Version_1\values\unet_embeddings_xgboost_shap_values.npy
+  base_values_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\unet_embeddings_xgboost\Version_1\values\unet_embeddings_xgboost_shap_base_values.npy
+  feature_importance_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\unet_embeddings_xgboost\Version_1\values\unet_embeddings_xgboost_feature_importance.csv
+  global_bar_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\unet_embeddings_xgboost\Version_1\plots\unet_embeddings_xgboost_global_bar_top_10.png
+  beeswarm_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\unet_embeddings_xgboost\Version_1\plots\unet_embeddings_xgboost_beeswarm_top_10.png
+  waterfall_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\unet_embeddings_xgboost\Version_1\plots\unet_embeddings_xgboost_waterfall_highest_risk_sample_top_10.png
+  focused_global_bar_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\unet_embeddings_xgboost\Version_1\plots\unet_embeddings_xgboost_global_bar_top_10_focused_no_other_features.png
+  focused_beeswarm_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\unet_embeddings_xgboost\Version_1\plots\unet_embeddings_xgboost_beeswarm_top_10_focused_no_other_features.png
+  focused_waterfall_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\unet_embeddings_xgboost\Version_1\plots\unet_embeddings_xgboost_waterfall_highest_risk_sample_top_10_focused_no_other_features.png
+  global_bar_plot_paths: {"top_5": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_xgboost\\Version_1\\plots\\unet_embeddings_xgboost_global_bar_top_5.png", "top_10": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_xgboost\\Version_1\\plots\\unet_embeddings_xgboost_global_bar_top_10.png", "top_20": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_xgboost\\Version_1\\plots\\unet_embeddings_xgboost_global_bar_top_20.png"}
+  beeswarm_plot_paths: {"top_5": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_xgboost\\Version_1\\plots\\unet_embeddings_xgboost_beeswarm_top_5.png", "top_10": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_xgboost\\Version_1\\plots\\unet_embeddings_xgboost_beeswarm_top_10.png", "top_20": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_xgboost\\Version_1\\plots\\unet_embeddings_xgboost_beeswarm_top_20.png"}
+  waterfall_plot_paths: {"top_5": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_xgboost\\Version_1\\plots\\unet_embeddings_xgboost_waterfall_highest_risk_sample_top_5.png", "top_10": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_xgboost\\Version_1\\plots\\unet_embeddings_xgboost_waterfall_highest_risk_sample_top_10.png", "top_20": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_xgboost\\Version_1\\plots\\unet_embeddings_xgboost_waterfall_highest_risk_sample_top_20.png"}
+  focused_global_bar_plot_paths: {"top_5": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_xgboost\\Version_1\\plots\\unet_embeddings_xgboost_global_bar_top_5_focused_no_other_features.png", "top_10": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_xgboost\\Version_1\\plots\\unet_embeddings_xgboost_global_bar_top_10_focused_no_other_features.png", "top_20": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_xgboost\\Version_1\\plots\\unet_embeddings_xgboost_global_bar_top_20_focused_no_other_features.png"}
+  focused_beeswarm_plot_paths: {"top_5": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_xgboost\\Version_1\\plots\\unet_embeddings_xgboost_beeswarm_top_5_focused_no_other_features.png", "top_10": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_xgboost\\Version_1\\plots\\unet_embeddings_xgboost_beeswarm_top_10_focused_no_other_features.png", "top_20": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_xgboost\\Version_1\\plots\\unet_embeddings_xgboost_beeswarm_top_20_focused_no_other_features.png"}
+  focused_waterfall_plot_paths: {"top_5": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_xgboost\\Version_1\\plots\\unet_embeddings_xgboost_waterfall_highest_risk_sample_top_5_focused_no_other_features.png", "top_10": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_xgboost\\Version_1\\plots\\unet_embeddings_xgboost_waterfall_highest_risk_sample_top_10_focused_no_other_features.png", "top_20": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_xgboost\\Version_1\\plots\\unet_embeddings_xgboost_waterfall_highest_risk_sample_top_20_focused_no_other_features.png"}
+  notes_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\unet_embeddings_xgboost\Version_1\version_notes.txt
+  manifest_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\unet_embeddings_xgboost\Version_1\manifest.json
+  used_saved_values: False
+  explainer_used: xgboost.pred_contribs fallback (SHAP/XGBoost compatibility issue)
+  explained_instances: 300
+  top_n_features: 10
+  plot_top_n_features: [5, 10, 20]
+
+==========================================================================================
+ Running U-Net decision embeddings + Random Forest (2 consecutive windows) pipeline
+==========================================================================================
+
+Training U-Net decision embeddings + Random Forest (2 consecutive windows)...
+
+Finding optimal patient-level threshold for U-Net decision embeddings + Random Forest (2 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.13879333436489105 with precision 0.09003436426116838 and recall 0.8061538461538461
+Patient-level validation at chosen threshold: precision=0.0900, recall=0.8062
+U-Net decision embeddings + Random Forest (2 consecutive windows) evaluation with 2 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.0319618942427171
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      0.65      0.78    192763
+           1       0.04      0.65      0.08      4934
+
+    accuracy                           0.65    197697
+   macro avg       0.52      0.65      0.43    197697
+weighted avg       0.96      0.65      0.76    197697
+
+Confusion Matrix:
+[[124627  68136]
+ [  1734   3200]]
+ROC AUC Score:
+0.6942367166373262
+PR AUC Score:
+0.05408164157640452
+Brier Score:
+0.02401838262390034
+ECE (bins=15):
+0.0008861082972721084
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\u-net_decision_embeddings_+_random_forest_(2_consecutive_windows)_unet_embeddings_random_forest_cw2_window_reliability.png
+Window-level bootstrap auroc CI: (0.6875649517436624, 0.6942738987392911, 0.7012543534801552)
+Window-level bootstrap auprc CI: (0.05149576981413534, 0.05408164157640452, 0.05712366013510086)
+Window-level bootstrap brier CI: (0.023224635746332344, 0.02401838262390034, 0.024643385961668138)
+Window-level bootstrap ece CI: (0.0003853571225105716, 0.0008861082972721084, 0.0015507051388320215)
+
+Patient-level evaluation:
+Patients evaluated: 5941
+Patient alert rule: 2 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.50      0.66      5611
+           1       0.08      0.78      0.15       330
+
+    accuracy                           0.51      5941
+   macro avg       0.53      0.64      0.41      5941
+weighted avg       0.93      0.51      0.63      5941
+
+Patient-level Confusion Matrix:
+[[2789 2822]
+ [  71  259]]
+Patient-level ROC AUC Score:
+0.6990138418582547
+Patient-level PR AUC Score:
+0.140633085010403
+Patient-level Brier Score:
+0.05121236467597467
+Patient-level ECE (bins=15):
+0.02015861803253473
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\u-net_decision_embeddings_+_random_forest_(2_consecutive_windows)_unet_embeddings_random_forest_cw2_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.6657882119249786, 0.698075186153733, 0.7283606175771263)
+Patient-level bootstrap auprc CI: (0.11984833737811837, 0.140633085010403, 0.18355668414165516)
+Patient-level bootstrap brier CI: (0.04664855080981549, 0.05121236467597467, 0.05643961248456791)
+Patient-level bootstrap ece CI: (0.015318483705033168, 0.02015861803253473, 0.026051624448775734)
+
+==========================================================================================
+ Running U-Net decision embeddings + Random Forest (3 consecutive windows) pipeline
+==========================================================================================
+
+Finding optimal patient-level threshold for U-Net decision embeddings + Random Forest (3 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.12612663209438324 with precision 0.09164610504053577 and recall 0.8
+Patient-level validation at chosen threshold: precision=0.0916, recall=0.8000
+U-Net decision embeddings + Random Forest (3 consecutive windows) evaluation with 3 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.0319618942427171
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      0.65      0.78    192763
+           1       0.04      0.65      0.08      4934
+
+    accuracy                           0.65    197697
+   macro avg       0.52      0.65      0.43    197697
+weighted avg       0.96      0.65      0.76    197697
+
+Confusion Matrix:
+[[124627  68136]
+ [  1734   3200]]
+ROC AUC Score:
+0.6942367166373262
+PR AUC Score:
+0.05408164157640452
+Brier Score:
+0.02401838262390034
+ECE (bins=15):
+0.0008861082972721074
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\u-net_decision_embeddings_+_random_forest_(3_consecutive_windows)_unet_embeddings_random_forest_cw3_window_reliability.png
+Window-level bootstrap auroc CI: (0.6875649517436624, 0.6942738987392911, 0.7012543534801552)
+Window-level bootstrap auprc CI: (0.05149576981413534, 0.05408164157640452, 0.05712366013510086)
+Window-level bootstrap brier CI: (0.023224635746332344, 0.02401838262390034, 0.024643385961668138)
+Window-level bootstrap ece CI: (0.0003853571225105661, 0.0008861082972721074, 0.0015507051388320206)
+
+Patient-level evaluation:
+Patients evaluated: 5941
+Patient alert rule: 3 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.97      0.54      0.69      5611
+           1       0.09      0.76      0.16       330
+
+    accuracy                           0.55      5941
+   macro avg       0.53      0.65      0.43      5941
+weighted avg       0.93      0.55      0.66      5941
+
+Patient-level Confusion Matrix:
+[[3026 2585]
+ [  80  250]]
+Patient-level ROC AUC Score:
+0.704355891835842
+Patient-level PR AUC Score:
+0.14815002293814758
+Patient-level Brier Score:
+0.05128517057804405
+Patient-level ECE (bins=15):
+0.023156224243406204
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\u-net_decision_embeddings_+_random_forest_(3_consecutive_windows)_unet_embeddings_random_forest_cw3_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.6714452769644709, 0.7044082648955765, 0.7323612296101075)
+Patient-level bootstrap auprc CI: (0.12599415889223103, 0.14815002293814758, 0.1920841299997706)
+Patient-level bootstrap brier CI: (0.0467053137554477, 0.05128517057804405, 0.05656714437236779)
+Patient-level bootstrap ece CI: (0.01826097552463022, 0.023156224243406204, 0.02906721879206239)
+
+==========================================================================================
+ Running U-Net decision embeddings + Random Forest (4 consecutive windows) pipeline
+==========================================================================================
+
+Finding optimal patient-level threshold for U-Net decision embeddings + Random Forest (4 consecutive windows) with target recall 
+
+Optimal threshold for patient-level evaluation found at recall >= 0.8: 0.1177888885140419 with precision 0.09447674418604651 and recall 0.8
+Patient-level validation at chosen threshold: precision=0.0945, recall=0.8000
+U-Net decision embeddings + Random Forest (4 consecutive windows) evaluation with 4 consecutive windows alert rule:
+
+Applied probability calibration: isotonic
+The threshold is set to 0.029478458049886618
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.99      0.61      0.75    192763
+           1       0.04      0.68      0.08      4934
+
+    accuracy                           0.61    197697
+   macro avg       0.51      0.64      0.42    197697
+weighted avg       0.96      0.61      0.73    197697
+
+Confusion Matrix:
+[[116708  76055]
+ [  1560   3374]]
+ROC AUC Score:
+0.6942367166373262
+PR AUC Score:
+0.05408164157640452
+Brier Score:
+0.02401838262390034
+ECE (bins=15):
+0.0008861082972721084
+Saved window-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\u-net_decision_embeddings_+_random_forest_(4_consecutive_windows)_unet_embeddings_random_forest_cw4_window_reliability.png
+Window-level bootstrap auroc CI: (0.6875649517436624, 0.6942738987392911, 0.7012543534801552)
+Window-level bootstrap auprc CI: (0.05149576981413534, 0.05408164157640452, 0.05712366013510086)
+Window-level bootstrap brier CI: (0.023224635746332344, 0.02401838262390034, 0.024643385961668138)
+Window-level bootstrap ece CI: (0.00038535712251056735, 0.0008861082972721084, 0.0015507051388320217)
+
+Patient-level evaluation:
+Patients evaluated: 5941
+Patient alert rule: 4 consecutive windows
+Patient-level Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.98      0.53      0.69      5611
+           1       0.09      0.78      0.16       330
+
+    accuracy                           0.55      5941
+   macro avg       0.53      0.65      0.42      5941
+weighted avg       0.93      0.55      0.66      5941
+
+Patient-level Confusion Matrix:
+[[2982 2629]
+ [  74  256]]
+Patient-level ROC AUC Score:
+0.7089207887104875
+Patient-level PR AUC Score:
+0.1491482051893983
+Patient-level Brier Score:
+0.051377068205124415
+Patient-level ECE (bins=15):
+0.025563760143117637
+Saved patient-level reliability plot to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\reliability_plots\u-net_decision_embeddings_+_random_forest_(4_consecutive_windows)_unet_embeddings_random_forest_cw4_patient_reliability.png
+Patient-level bootstrap auroc CI: (0.6816415916276641, 0.7090264790905949, 0.7376030388593628)
+Patient-level bootstrap auprc CI: (0.1281373261576086, 0.1491482051893983, 0.19400628977932827)
+Patient-level bootstrap brier CI: (0.04678007737881672, 0.051377068205124415, 0.05665207995371066)
+Patient-level bootstrap ece CI: (0.020685578482708366, 0.025563760143117637, 0.03142634277506756)
+Saved U-Net decision embeddings + Random Forest metrics to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\metrics\unet_embeddings_random_forest_metrics.json
+
+Saved U-Net decision embeddings + Random Forest model artifact to: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\models\unet_embeddings_random_forest.pkl
+
+  2%|=                   | 15/600 [00:11<07:09]         3%|=                   | 16/600 [00:12<07:17]         3%|=                   | 17/600 [00:13<07:25]         3%|=                   | 18/600 [00:14<07:32]         3%|=                   | 20/600 [00:15<07:15]         4%|=                   | 22/600 [00:16<07:00]         4%|=                   | 23/600 [00:17<07:06]         4%|=                   | 24/600 [00:18<07:12]         4%|=                   | 25/600 [00:19<07:17]         4%|=                   | 27/600 [00:21<07:25]         5%|=                   | 29/600 [00:22<07:13]         5%|=                   | 30/600 [00:23<07:17]         5%|=                   | 31/600 [00:24<07:20]         5%|=                   | 32/600 [00:25<07:23]         6%|=                   | 34/600 [00:26<07:12]         6%|=                   | 35/600 [00:27<07:15]         6%|=                   | 37/600 [00:28<07:06]         6%|=                   | 38/600 [00:29<07:08]         6%|=                   | 39/600 [00:30<07:11]         7%|=                   | 40/600 [00:31<07:14]         7%|=                   | 41/600 [00:32<07:16]         7%|=                   | 43/600 [00:33<07:07]         7%|=                   | 44/600 [00:34<07:09]         8%|==                  | 46/600 [00:35<07:01]         8%|==                  | 48/600 [00:37<07:05]         8%|==                  | 49/600 [00:38<07:07]         8%|==                  | 51/600 [00:39<06:59]         9%|==                  | 53/600 [00:40<06:52]         9%|==                  | 54/600 [00:41<06:54]         9%|==                  | 55/600 [00:42<06:56]        10%|==                  | 57/600 [00:43<06:49]        10%|==                  | 58/600 [00:44<06:51]        10%|==                  | 59/600 [00:45<06:52]        10%|==                  | 61/600 [00:46<06:46]        10%|==                  | 62/600 [00:47<06:47]        10%|==                  | 63/600 [00:48<06:49]        11%|==                  | 65/600 [00:49<06:43]        11%|==                  | 66/600 [00:50<06:44]        11%|==                  | 68/600 [00:51<06:39]        12%|==                  | 69/600 [00:52<06:40]        12%|==                  | 71/600 [00:53<06:34]        12%|==                  | 72/600 [00:54<06:36]        12%|==                  | 74/600 [00:55<06:30]        12%|===                 | 75/600 [00:56<06:32]        13%|===                 | 76/600 [00:57<06:32]        13%|===                 | 78/600 [00:58<06:28]        13%|===                 | 79/600 [00:59<06:29]        14%|===                 | 81/600 [01:00<06:24]        14%|===                 | 82/600 [01:01<06:25]        14%|===                 | 84/600 [01:02<06:20]        14%|===                 | 85/600 [01:03<06:21]        14%|===                 | 86/600 [01:04<06:22]        15%|===                 | 88/600 [01:05<06:18]        15%|===                 | 89/600 [01:06<06:18]        15%|===                 | 91/600 [01:07<06:14]        15%|===                 | 92/600 [01:08<06:15]        16%|===                 | 94/600 [01:09<06:11]        16%|===                 | 95/600 [01:10<06:12]        16%|===                 | 97/600 [01:11<06:08]        16%|===                 | 98/600 [01:12<06:08]        17%|===                 | 100/600 [01:13<06:05]        17%|===                 | 102/600 [01:14<06:01]        17%|===                 | 103/600 [01:15<06:01]        17%|===                 | 104/600 [01:16<06:02]        18%|====                | 105/600 [01:17<06:03]        18%|====                | 106/600 [01:18<06:03]        18%|====                | 108/600 [01:19<05:59]        18%|====                | 109/600 [01:20<06:00]        18%|====                | 111/600 [01:21<05:56]        19%|====                | 112/600 [01:22<05:57]        19%|====                | 114/600 [01:23<05:53]        19%|====                | 115/600 [01:25<05:58]        20%|====                | 117/600 [01:26<05:55]        20%|====                | 119/600 [01:28<05:55]        20%|====                | 121/600 [01:29<05:52]        20%|====                | 123/600 [01:30<05:49]        21%|====                | 124/600 [01:31<05:49]        21%|====                | 125/600 [01:33<05:53]        21%|====                | 127/600 [01:34<05:50]        21%|====                | 128/600 [01:35<05:50]        22%|====                | 130/600 [01:36<05:47]        22%|====                | 131/600 [01:37<05:47]        22%|====                | 132/600 [01:38<05:47]        22%|====                | 134/600 [01:39<05:44]        22%|=====               | 135/600 [01:40<05:44]        23%|=====               | 137/600 [01:41<05:41]        23%|=====               | 138/600 [01:42<05:41]        23%|=====               | 139/600 [01:43<05:41]        23%|=====               | 140/600 [01:44<05:41]        24%|=====               | 142/600 [01:45<05:38]        24%|=====               | 143/600 [01:46<05:38]        24%|=====               | 144/600 [01:47<05:38]        24%|=====               | 146/600 [01:48<05:35]        25%|=====               | 148/600 [01:49<05:32]        25%|=====               | 149/600 [01:50<05:32]        25%|=====               | 151/600 [01:51<05:30]        26%|=====               | 153/600 [01:52<05:27]        26%|=====               | 154/600 [01:53<05:27]        26%|=====               | 156/600 [01:54<05:24]        26%|=====               | 157/600 [01:55<05:24]        26%|=====               | 159/600 [01:57<05:24]        27%|=====               | 161/600 [01:58<05:21]        27%|=====               | 162/600 [01:59<05:21]        27%|=====               | 164/600 [02:00<05:19]        28%|======              | 165/600 [02:01<05:18]        28%|======              | 166/600 [02:02<05:18]        28%|======              | 167/600 [02:03<05:18]        28%|======              | 169/600 [02:05<05:18]        28%|======              | 170/600 [02:06<05:18]        28%|======              | 171/600 [02:07<05:18]        29%|======              | 172/600 [02:09<05:21]        29%|======              | 174/600 [02:10<05:18]        29%|======              | 175/600 [02:11<05:18]        29%|======              | 176/600 [02:12<05:18]        30%|======              | 177/600 [02:13<05:17]        30%|======              | 178/600 [02:14<05:17]        30%|======              | 180/600 [02:15<05:15]        30%|======              | 181/600 [02:16<05:14]        30%|======              | 182/600 [02:17<05:14]        30%|======              | 183/600 [02:18<05:14]        31%|======              | 184/600 [02:20<05:16]        31%|======              | 186/600 [02:21<05:13]        31%|======              | 187/600 [02:22<05:13]        31%|======              | 188/600 [02:23<05:13]        32%|======              | 190/600 [02:24<05:10]        32%|======              | 191/600 [02:25<05:10]        32%|======              | 192/600 [02:26<05:10]        32%|======              | 193/600 [02:27<05:09]        32%|======              | 194/600 [02:28<05:09]        32%|=======             | 195/600 [02:29<05:09]        33%|=======             | 196/600 [02:30<05:09]        33%|=======             | 197/600 [02:31<05:08]        33%|=======             | 199/600 [02:32<05:06]        34%|=======             | 201/600 [02:33<05:03]        34%|=======             | 202/600 [02:34<05:03]        34%|=======             | 203/600 [02:35<05:03]        34%|=======             | 205/600 [02:36<05:00]        34%|=======             | 206/600 [02:37<05:00]        34%|=======             | 207/600 [02:38<04:59]        35%|=======             | 208/600 [02:39<04:59]        35%|=======             | 210/600 [02:40<04:57]        35%|=======             | 211/600 [02:41<04:56]        35%|=======             | 212/600 [02:42<04:56]        36%|=======             | 214/600 [02:43<04:54]        36%|=======             | 215/600 [02:44<04:53]        36%|=======             | 217/600 [02:45<04:51]        36%|=======             | 218/600 [02:46<04:50]        36%|=======             | 219/600 [02:47<04:50]        37%|=======             | 220/600 [02:48<04:50]        37%|=======             | 222/600 [02:49<04:47]        37%|=======             | 223/600 [02:50<04:47]        37%|=======             | 224/600 [02:51<04:47]        38%|========            | 226/600 [02:53<04:46]        38%|========            | 227/600 [02:54<04:45]        38%|========            | 228/600 [02:55<04:45]        38%|========            | 230/600 [02:56<04:43]        38%|========            | 231/600 [02:57<04:42]        39%|========            | 233/600 [02:58<04:40]        39%|========            | 234/600 [02:59<04:39]        39%|========            | 236/600 [03:00<04:37]        40%|========            | 238/600 [03:02<04:36]        40%|========            | 240/600 [03:03<04:34]        40%|========            | 241/600 [03:04<04:34]        40%|========            | 243/600 [03:05<04:31]        41%|========            | 244/600 [03:06<04:31]        41%|========            | 246/600 [03:07<04:29]        41%|========            | 247/600 [03:08<04:28]        41%|========            | 248/600 [03:09<04:28]        42%|========            | 250/600 [03:10<04:26]        42%|========            | 252/600 [03:11<04:23]        42%|========            | 253/600 [03:12<04:23]        42%|=========           | 255/600 [03:13<04:21]        43%|=========           | 256/600 [03:14<04:20]        43%|=========           | 257/600 [03:15<04:20]        43%|=========           | 258/600 [03:16<04:19]        43%|=========           | 259/600 [03:17<04:19]        44%|=========           | 261/600 [03:18<04:17]        44%|=========           | 262/600 [03:19<04:16]        44%|=========           | 263/600 [03:20<04:16]        44%|=========           | 264/600 [03:21<04:15]        44%|=========           | 265/600 [03:22<04:15]        44%|=========           | 267/600 [03:23<04:13]        45%|=========           | 268/600 [03:24<04:12]        45%|=========           | 270/600 [03:25<04:10]        45%|=========           | 271/600 [03:26<04:10]        45%|=========           | 272/600 [03:28<04:10]        46%|=========           | 274/600 [03:29<04:08]        46%|=========           | 275/600 [03:30<04:08]        46%|=========           | 276/600 [03:31<04:07]        46%|=========           | 277/600 [03:32<04:07]        46%|=========           | 278/600 [03:33<04:06]        47%|=========           | 280/600 [03:34<04:04]        47%|=========           | 282/600 [03:35<04:02]        47%|=========           | 283/600 [03:36<04:01]        47%|=========           | 284/600 [03:37<04:01]        48%|==========          | 286/600 [03:38<03:59]        48%|==========          | 287/600 [03:39<03:58]        48%|==========          | 288/600 [03:40<03:58]        48%|==========          | 290/600 [03:41<03:56]        48%|==========          | 291/600 [03:42<03:55]        49%|==========          | 292/600 [03:43<03:55]        49%|==========          | 294/600 [03:44<03:53]        49%|==========          | 296/600 [03:45<03:51]        50%|==========          | 297/600 [03:46<03:50]        50%|==========          | 299/600 [03:48<03:49]        50%|==========          | 301/600 [03:49<03:47]        50%|==========          | 302/600 [03:50<03:46]        50%|==========          | 303/600 [03:51<03:46]        51%|==========          | 304/600 [03:52<03:45]        51%|==========          | 306/600 [03:53<03:43]        51%|==========          | 307/600 [03:54<03:43]        52%|==========          | 309/600 [03:55<03:41]        52%|==========          | 311/600 [03:56<03:39]        52%|==========          | 312/600 [03:57<03:38]        52%|==========          | 313/600 [03:58<03:38]        52%|===========         | 315/600 [03:59<03:36]        53%|===========         | 316/600 [04:00<03:35]        53%|===========         | 317/600 [04:01<03:35]        53%|===========         | 318/600 [04:02<03:34]        53%|===========         | 320/600 [04:03<03:32]        54%|===========         | 322/600 [04:04<03:30]        54%|===========         | 323/600 [04:05<03:30]        54%|===========         | 324/600 [04:06<03:29]        54%|===========         | 325/600 [04:07<03:29]        55%|===========         | 327/600 [04:08<03:27]        55%|===========         | 328/600 [04:09<03:26]        55%|===========         | 329/600 [04:10<03:25]        55%|===========         | 330/600 [04:11<03:25]        55%|===========         | 331/600 [04:12<03:24]        55%|===========         | 332/600 [04:13<03:24]        56%|===========         | 334/600 [04:14<03:22]        56%|===========         | 335/600 [04:15<03:21]        56%|===========         | 337/600 [04:16<03:19]        56%|===========         | 338/600 [04:17<03:19]        57%|===========         | 340/600 [04:19<03:18]        57%|===========         | 342/600 [04:20<03:16]        57%|===========         | 343/600 [04:21<03:15]        57%|============        | 345/600 [04:22<03:13]        58%|============        | 346/600 [04:23<03:13]        58%|============        | 348/600 [04:25<03:11]        58%|============        | 350/600 [04:26<03:09]        58%|============        | 351/600 [04:27<03:09]        59%|============        | 353/600 [04:28<03:07]        59%|============        | 354/600 [04:29<03:06]        59%|============        | 355/600 [04:30<03:06]        60%|============        | 357/600 [04:31<03:04]        60%|============        | 358/600 [04:32<03:03]        60%|============        | 360/600 [04:33<03:02]        60%|============        | 361/600 [04:34<03:01]        60%|============        | 362/600 [04:35<03:00]        60%|============        | 363/600 [04:36<03:00]        61%|============        | 365/600 [04:37<02:58]        61%|============        | 366/600 [04:38<02:57]        61%|============        | 368/600 [04:39<02:55]        62%|============        | 369/600 [04:40<02:55]        62%|============        | 371/600 [04:41<02:53]        62%|============        | 372/600 [04:42<02:52]        62%|============        | 374/600 [04:43<02:51]        62%|=============       | 375/600 [04:44<02:50]        63%|=============       | 376/600 [04:45<02:49]        63%|=============       | 378/600 [04:46<02:47]        63%|=============       | 379/600 [04:47<02:47]        64%|=============       | 381/600 [04:48<02:45]        64%|=============       | 382/600 [04:49<02:44]        64%|=============       | 384/600 [04:50<02:43]        64%|=============       | 385/600 [04:51<02:42]        64%|=============       | 386/600 [04:52<02:41]        65%|=============       | 388/600 [04:53<02:40]        65%|=============       | 389/600 [04:54<02:39]        65%|=============       | 391/600 [04:55<02:37]        65%|=============       | 392/600 [04:56<02:37]        66%|=============       | 394/600 [04:57<02:35]        66%|=============       | 395/600 [04:58<02:34]        66%|=============       | 397/600 [04:59<02:32]        66%|=============       | 399/600 [05:00<02:31]        67%|=============       | 400/600 [05:01<02:30]        67%|=============       | 402/600 [05:02<02:28]        67%|=============       | 403/600 [05:03<02:28]        67%|=============       | 404/600 [05:04<02:27]        68%|==============      | 405/600 [05:05<02:26]        68%|==============      | 406/600 [05:06<02:26]        68%|==============      | 407/600 [05:07<02:25]        68%|==============      | 408/600 [05:08<02:24]        68%|==============      | 410/600 [05:09<02:23]        68%|==============      | 411/600 [05:10<02:22]        69%|==============      | 413/600 [05:11<02:20]        69%|==============      | 414/600 [05:12<02:20]        69%|==============      | 415/600 [05:14<02:19]        70%|==============      | 417/600 [05:15<02:18]        70%|==============      | 419/600 [05:17<02:16]        70%|==============      | 421/600 [05:18<02:15]        70%|==============      | 423/600 [05:19<02:13]        71%|==============      | 424/600 [05:21<02:13]        71%|==============      | 425/600 [05:22<02:12]        71%|==============      | 426/600 [05:23<02:11]        71%|==============      | 428/600 [05:24<02:10]        72%|==============      | 429/600 [05:25<02:09]        72%|==============      | 430/600 [05:26<02:08]        72%|==============      | 432/600 [05:27<02:07]        72%|==============      | 434/600 [05:28<02:05]        72%|===============     | 435/600 [05:29<02:04]        73%|===============     | 437/600 [05:30<02:03]        73%|===============     | 438/600 [05:31<02:02]        73%|===============     | 439/600 [05:32<02:01]        73%|===============     | 440/600 [05:33<02:01]        74%|===============     | 441/600 [05:34<02:00]        74%|===============     | 442/600 [05:35<01:59]        74%|===============     | 444/600 [05:36<01:58]        74%|===============     | 446/600 [05:37<01:56]        74%|===============     | 447/600 [05:38<01:55]        75%|===============     | 449/600 [05:39<01:54]        75%|===============     | 450/600 [05:40<01:53]        75%|===============     | 452/600 [05:41<01:51]        76%|===============     | 454/600 [05:42<01:49]        76%|===============     | 455/600 [05:43<01:49]        76%|===============     | 457/600 [05:44<01:47]        76%|===============     | 458/600 [05:45<01:46]        76%|===============     | 459/600 [05:46<01:46]        77%|===============     | 460/600 [05:47<01:45]        77%|===============     | 462/600 [05:48<01:43]        77%|===============     | 463/600 [05:49<01:43]        77%|===============     | 464/600 [05:50<01:42]        78%|================    | 466/600 [05:51<01:40]        78%|================    | 467/600 [05:52<01:40]        78%|================    | 468/600 [05:53<01:39]        78%|================    | 469/600 [05:54<01:38]        78%|================    | 470/600 [05:55<01:38]        78%|================    | 471/600 [05:56<01:37]        79%|================    | 472/600 [05:57<01:36]        79%|================    | 473/600 [05:58<01:36]        79%|================    | 474/600 [05:59<01:35]        79%|================    | 475/600 [06:00<01:34]        79%|================    | 476/600 [06:01<01:34]        80%|================    | 478/600 [06:02<01:32]        80%|================    | 479/600 [06:03<01:31]        80%|================    | 480/600 [06:04<01:31]        80%|================    | 482/600 [06:05<01:29]        80%|================    | 483/600 [06:06<01:28]        81%|================    | 484/600 [06:08<01:28]        81%|================    | 486/600 [06:09<01:26]        81%|================    | 487/600 [06:10<01:25]        82%|================    | 489/600 [06:11<01:24]        82%|================    | 490/600 [06:12<01:23]        82%|================    | 491/600 [06:13<01:22]        82%|================    | 492/600 [06:14<01:22]        82%|================    | 493/600 [06:15<01:21]        82%|================    | 494/600 [06:16<01:20]        82%|=================   | 495/600 [06:17<01:19]        83%|=================   | 496/600 [06:18<01:19]        83%|=================   | 498/600 [06:19<01:17]        83%|=================   | 499/600 [06:20<01:16]        84%|=================   | 501/600 [06:21<01:15]        84%|=================   | 502/600 [06:22<01:14]        84%|=================   | 504/600 [06:23<01:12]        84%|=================   | 505/600 [06:24<01:12]        84%|=================   | 507/600 [06:26<01:10]        85%|=================   | 509/600 [06:27<01:09]        85%|=================   | 510/600 [06:28<01:08]        85%|=================   | 511/600 [06:29<01:07]        85%|=================   | 512/600 [06:30<01:07]        86%|=================   | 514/600 [06:31<01:05]        86%|=================   | 516/600 [06:32<01:03]        86%|=================   | 517/600 [06:33<01:03]        86%|=================   | 518/600 [06:34<01:02]        87%|=================   | 520/600 [06:36<01:00]        87%|=================   | 522/600 [06:37<00:59]        87%|=================   | 524/600 [06:38<00:57]        88%|==================  | 525/600 [06:39<00:57]        88%|==================  | 526/600 [06:40<00:56]        88%|==================  | 527/600 [06:42<00:55]        88%|==================  | 529/600 [06:43<00:54]        88%|==================  | 530/600 [06:44<00:53]        89%|==================  | 532/600 [06:45<00:51]        89%|==================  | 533/600 [06:46<00:51]        89%|==================  | 535/600 [06:47<00:49]        89%|==================  | 536/600 [06:48<00:48]        90%|==================  | 538/600 [06:49<00:47]        90%|==================  | 539/600 [06:50<00:46]        90%|==================  | 540/600 [06:51<00:45]        90%|==================  | 542/600 [06:52<00:44]        90%|==================  | 543/600 [06:53<00:43]        91%|==================  | 545/600 [06:54<00:41]        91%|==================  | 546/600 [06:55<00:41]        91%|==================  | 547/600 [06:56<00:40]        92%|==================  | 549/600 [06:57<00:38]        92%|==================  | 551/600 [06:58<00:37]        92%|==================  | 552/600 [06:59<00:36]        92%|==================  | 554/600 [07:00<00:34]        92%|=================== | 555/600 [07:01<00:34]        93%|=================== | 556/600 [07:02<00:33]        93%|=================== | 557/600 [07:03<00:32]        93%|=================== | 558/600 [07:04<00:31]        93%|=================== | 560/600 [07:05<00:30]        94%|=================== | 561/600 [07:06<00:29]        94%|=================== | 562/600 [07:07<00:28]        94%|=================== | 563/600 [07:08<00:28]        94%|=================== | 565/600 [07:09<00:26]        94%|=================== | 566/600 [07:10<00:25]        94%|=================== | 567/600 [07:11<00:25]        95%|=================== | 569/600 [07:12<00:23]        95%|=================== | 571/600 [07:14<00:22]        95%|=================== | 572/600 [07:15<00:21]        96%|=================== | 573/600 [07:16<00:20]        96%|=================== | 574/600 [07:17<00:19]        96%|=================== | 575/600 [07:18<00:19]        96%|=================== | 577/600 [07:19<00:17]        96%|=================== | 578/600 [07:20<00:16]        96%|=================== | 579/600 [07:21<00:15]        97%|=================== | 581/600 [07:22<00:14]        97%|=================== | 582/600 [07:23<00:13]        97%|=================== | 583/600 [07:24<00:12]        98%|===================| 585/600 [07:25<00:11]        98%|===================| 586/600 [07:26<00:10]        98%|===================| 587/600 [07:27<00:09]        98%|===================| 589/600 [07:28<00:08]        98%|===================| 590/600 [07:29<00:07]        98%|===================| 591/600 [07:30<00:06]        99%|===================| 593/600 [07:31<00:05]        99%|===================| 594/600 [07:32<00:04]        99%|===================| 596/600 [07:33<00:03]       100%|===================| 598/600 [07:34<00:01]       100%|===================| 599/600 [07:35<00:00]       U-Net decision embeddings + Random Forest SHAP artifacts:
+  shap_root: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\unet_embeddings_random_forest
+  version: Version_1
+  version_dir: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\unet_embeddings_random_forest\Version_1
+  shap_values_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\unet_embeddings_random_forest\Version_1\values\unet_embeddings_random_forest_shap_values.npy
+  base_values_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\unet_embeddings_random_forest\Version_1\values\unet_embeddings_random_forest_shap_base_values.npy
+  feature_importance_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\unet_embeddings_random_forest\Version_1\values\unet_embeddings_random_forest_feature_importance.csv
+  global_bar_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\unet_embeddings_random_forest\Version_1\plots\unet_embeddings_random_forest_global_bar_top_10.png
+  beeswarm_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\unet_embeddings_random_forest\Version_1\plots\unet_embeddings_random_forest_beeswarm_top_10.png
+  waterfall_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\unet_embeddings_random_forest\Version_1\plots\unet_embeddings_random_forest_waterfall_highest_risk_sample_top_10.png
+  focused_global_bar_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\unet_embeddings_random_forest\Version_1\plots\unet_embeddings_random_forest_global_bar_top_10_focused_no_other_features.png
+  focused_beeswarm_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\unet_embeddings_random_forest\Version_1\plots\unet_embeddings_random_forest_beeswarm_top_10_focused_no_other_features.png
+  focused_waterfall_plot_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\unet_embeddings_random_forest\Version_1\plots\unet_embeddings_random_forest_waterfall_highest_risk_sample_top_10_focused_no_other_features.png
+  global_bar_plot_paths: {"top_5": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_random_forest\\Version_1\\plots\\unet_embeddings_random_forest_global_bar_top_5.png", "top_10": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_random_forest\\Version_1\\plots\\unet_embeddings_random_forest_global_bar_top_10.png", "top_20": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_random_forest\\Version_1\\plots\\unet_embeddings_random_forest_global_bar_top_20.png"}
+  beeswarm_plot_paths: {"top_5": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_random_forest\\Version_1\\plots\\unet_embeddings_random_forest_beeswarm_top_5.png", "top_10": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_random_forest\\Version_1\\plots\\unet_embeddings_random_forest_beeswarm_top_10.png", "top_20": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_random_forest\\Version_1\\plots\\unet_embeddings_random_forest_beeswarm_top_20.png"}
+  waterfall_plot_paths: {"top_5": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_random_forest\\Version_1\\plots\\unet_embeddings_random_forest_waterfall_highest_risk_sample_top_5.png", "top_10": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_random_forest\\Version_1\\plots\\unet_embeddings_random_forest_waterfall_highest_risk_sample_top_10.png", "top_20": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_random_forest\\Version_1\\plots\\unet_embeddings_random_forest_waterfall_highest_risk_sample_top_20.png"}
+  focused_global_bar_plot_paths: {"top_5": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_random_forest\\Version_1\\plots\\unet_embeddings_random_forest_global_bar_top_5_focused_no_other_features.png", "top_10": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_random_forest\\Version_1\\plots\\unet_embeddings_random_forest_global_bar_top_10_focused_no_other_features.png", "top_20": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_random_forest\\Version_1\\plots\\unet_embeddings_random_forest_global_bar_top_20_focused_no_other_features.png"}
+  focused_beeswarm_plot_paths: {"top_5": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_random_forest\\Version_1\\plots\\unet_embeddings_random_forest_beeswarm_top_5_focused_no_other_features.png", "top_10": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_random_forest\\Version_1\\plots\\unet_embeddings_random_forest_beeswarm_top_10_focused_no_other_features.png", "top_20": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_random_forest\\Version_1\\plots\\unet_embeddings_random_forest_beeswarm_top_20_focused_no_other_features.png"}
+  focused_waterfall_plot_paths: {"top_5": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_random_forest\\Version_1\\plots\\unet_embeddings_random_forest_waterfall_highest_risk_sample_top_5_focused_no_other_features.png", "top_10": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_random_forest\\Version_1\\plots\\unet_embeddings_random_forest_waterfall_highest_risk_sample_top_10_focused_no_other_features.png", "top_20": "C:\\Users\\Razvan\\Desktop\\Coding\\Facultate\\THESIS\\Early-Detection-Of-Sepsis-Using-ML\\Results\\without_missingness_indicators_flexible_windows\\shap_interpretability\\unet_embeddings_random_forest\\Version_1\\plots\\unet_embeddings_random_forest_waterfall_highest_risk_sample_top_20_focused_no_other_features.png"}
+  notes_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\unet_embeddings_random_forest\Version_1\version_notes.txt
+  manifest_path: C:\Users\Razvan\Desktop\Coding\Facultate\THESIS\Early-Detection-Of-Sepsis-Using-ML\Results\without_missingness_indicators_flexible_windows\shap_interpretability\unet_embeddings_random_forest\Version_1\manifest.json
+  used_saved_values: False
+  explainer_used: TreeExplainer
+  explained_instances: 300
+  top_n_features: 10
+  plot_top_n_features: [5, 10, 20]

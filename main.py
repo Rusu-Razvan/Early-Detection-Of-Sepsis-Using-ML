@@ -46,6 +46,10 @@ CONFIG = ExperimentConfig(
         window_size=22,
         prediction_horizon=18,
         include_missingness_indicators=False,
+        # "fixed" keeps the old behavior: every window has exactly window_size hours.
+        # "flexible" accepts shorter histories down to min_history_hours and pads sequences for U-Net.
+        window_mode="flexible",
+        min_history_hours=6,
         force_recompute_tabular_data=False,
         force_recompute_sequence_data=False,
         force_recompute_sequence_scaler=False,
@@ -143,11 +147,19 @@ CONFIG = ExperimentConfig(
 
 
 def main() -> None:
-    results_subdir = CONFIG.results_subdir or (
-        "with_missingness_indicators"
-        if CONFIG.data.include_missingness_indicators
-        else "without_missingness_indicators"
-    )
+    if CONFIG.results_subdir:
+        results_subdir = CONFIG.results_subdir
+    else:
+        missingness = (
+            "with_missingness_indicators"
+            if CONFIG.data.include_missingness_indicators
+            else "without_missingness_indicators"
+        )
+        results_subdir = (
+            f"{missingness}_flexible_windows"
+            if CONFIG.data.window_mode == "flexible"
+            else missingness
+        )
     results_dir = Path("Results") / results_subdir
     results_dir.mkdir(parents=True, exist_ok=True)
     log_path = results_dir / "final_run_console.log"
@@ -163,6 +175,8 @@ def main() -> None:
                 "Missingness indicators: "
                 f"{'enabled' if CONFIG.data.include_missingness_indicators else 'disabled'}\n"
             )
+            print(f"Window mode: {CONFIG.data.window_mode}")
+            print(f"Minimum history hours: {CONFIG.data.min_history_hours}\n")
             run_experiment(CONFIG)
         finally:
             sys.stdout = original_stdout

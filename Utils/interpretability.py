@@ -132,7 +132,11 @@ def _compute_shap_values(
 ) -> Tuple[np.ndarray, np.ndarray, str]:
 	try:
 		explainer = shap.TreeExplainer(estimator, data=X_train, feature_names=feature_names)
-		shap_values = _extract_binary_shap_values(explainer.shap_values(X_explain), X_explain.shape[0])
+		try:
+			raw_shap_values = explainer.shap_values(X_explain, check_additivity=False)
+		except TypeError:
+			raw_shap_values = explainer.shap_values(X_explain)
+		shap_values = _extract_binary_shap_values(raw_shap_values, X_explain.shape[0])
 		base_values = _coerce_base_values(explainer.expected_value, X_explain.shape[0])
 		return shap_values, base_values, "TreeExplainer"
 	except Exception as exc:

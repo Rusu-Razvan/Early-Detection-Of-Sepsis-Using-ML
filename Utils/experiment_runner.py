@@ -50,9 +50,10 @@ MODEL_DISPLAY_NAMES = {
 def _results_subdir(config: ExperimentConfig) -> str:
     if config.results_subdir:
         return config.results_subdir
-    if config.data.include_missingness_indicators:
-        return "with_missingness_indicators"
-    return "without_missingness_indicators"
+    missingness = "with_missingness_indicators" if config.data.include_missingness_indicators else "without_missingness_indicators"
+    if config.data.window_mode == "flexible":
+        return f"{missingness}_flexible_windows"
+    return missingness
 
 
 def _scale_pos_weight(Y_train: np.ndarray) -> float:
@@ -300,6 +301,8 @@ def _run_model_pipeline(
                 "window_size": config.data.window_size,
                 "prediction_horizon": config.data.prediction_horizon,
                 "include_missingness_indicators": config.data.include_missingness_indicators,
+                "window_mode": config.data.window_mode,
+                "min_history_hours": config.data.min_history_hours,
                 "unet_checkpoint_name": config.unet.checkpoint_name if input_kind == "embedding" else None,
             },
         )
@@ -505,6 +508,8 @@ def run_experiment(config: ExperimentConfig) -> None:
         window_size=config.data.window_size,
         prediction_horizon=config.data.prediction_horizon,
         include_missingness_indicators=config.data.include_missingness_indicators,
+        window_mode=config.data.window_mode,
+        min_history_hours=config.data.min_history_hours,
     )
     trained_runs: Dict[str, Dict[str, Any]] = {}
 
@@ -604,6 +609,7 @@ def run_experiment(config: ExperimentConfig) -> None:
             X_seq_train,
             results_dir / "preprocessing" / "sequence_scaler.npz",
             force_recompute=config.data.force_recompute_sequence_scaler,
+            mask_feature_index=(X_seq_train.shape[2] - 1 if config.data.window_mode == "flexible" else None),
         )
         unet_model = _train_or_load_unet(
             config,

@@ -470,6 +470,7 @@ class UNetModel(BaseMLModel):
             "history": self.history,
             "scaler_mean": None if self.scaler is None else self.scaler.mean,
             "scaler_std": None if self.scaler is None else self.scaler.std,
+            "scaler_mask_feature_index": None if self.scaler is None else self.scaler.mask_feature_index,
         }
         torch.save(checkpoint, output_path)
         manifest = {
@@ -490,9 +491,6 @@ class UNetModel(BaseMLModel):
         )
 
     def load_checkpoint(self, path: str | Path) -> None:
-        # Checkpoints are generated locally by this project and include training
-        # metadata plus NumPy scaler arrays, so PyTorch's weights_only=True mode
-        # cannot read older artifacts reliably.
         checkpoint = torch.load(path, map_location=self.device, weights_only=False)
         self.network.load_state_dict(checkpoint["model_state_dict"])
         self.threshold = float(checkpoint.get("threshold", self.threshold))
@@ -500,10 +498,12 @@ class UNetModel(BaseMLModel):
 
         scaler_mean = checkpoint.get("scaler_mean")
         scaler_std = checkpoint.get("scaler_std")
+        scaler_mask_feature_index = checkpoint.get("scaler_mask_feature_index")
         if scaler_mean is not None and scaler_std is not None:
             self.scaler = SequenceStandardizer(
                 mean=np.asarray(scaler_mean, dtype=np.float32),
                 std=np.asarray(scaler_std, dtype=np.float32),
+                mask_feature_index=scaler_mask_feature_index,
             )
 
     @classmethod
@@ -516,10 +516,12 @@ class UNetModel(BaseMLModel):
         scaler = None
         scaler_mean = checkpoint.get("scaler_mean")
         scaler_std = checkpoint.get("scaler_std")
+        scaler_mask_feature_index = checkpoint.get("scaler_mask_feature_index")
         if scaler_mean is not None and scaler_std is not None:
             scaler = SequenceStandardizer(
                 mean=np.asarray(scaler_mean, dtype=np.float32),
                 std=np.asarray(scaler_std, dtype=np.float32),
+                mask_feature_index=scaler_mask_feature_index,
             )
 
         model = cls(

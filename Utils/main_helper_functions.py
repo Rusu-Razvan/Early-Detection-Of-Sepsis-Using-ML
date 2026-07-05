@@ -48,6 +48,8 @@ def _tabular_cache_is_compatible(cache_dir: str | Path, process: DataPreprocesso
         "window_size": process.window_size,
         "prediction_horizon": process.prediction_horizon,
         "include_missingness_indicators": process.include_missingness_indicators,
+        "window_mode": process.window_mode,
+        "min_history_hours": process.min_history_hours,
         "feature_count": len(process.get_engineered_feature_names()),
     }
     return all(metadata.get(key) == value for key, value in expected.items())
@@ -59,6 +61,8 @@ def _save_tabular_cache_metadata(cache_dir: str | Path, process: DataPreprocesso
         "window_size": process.window_size,
         "prediction_horizon": process.prediction_horizon,
         "include_missingness_indicators": process.include_missingness_indicators,
+        "window_mode": process.window_mode,
+        "min_history_hours": process.min_history_hours,
         "feature_count": len(process.get_engineered_feature_names()),
     }
     Path(cache_dir).mkdir(parents=True, exist_ok=True)
@@ -75,6 +79,8 @@ def _save_tabular_preprocessing_artifact(results_dir: str | Path, process: DataP
         prediction_horizon=process.prediction_horizon,
         feature_names=process.get_engineered_feature_names(),
         include_missingness_indicators=process.include_missingness_indicators,
+        window_mode=process.window_mode,
+        min_history_hours=process.min_history_hours,
     )
     print(f"Saved tabular preprocessing artifact to: {saved_path}\n")
 

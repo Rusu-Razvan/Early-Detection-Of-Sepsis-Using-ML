@@ -18,6 +18,8 @@ class DataSettings:
     window_size: int = 22
     prediction_horizon: int = 18
     include_missingness_indicators: bool = True
+    window_mode: str = "fixed"
+    min_history_hours: int = 6
     force_recompute_tabular_data: bool = False
     force_recompute_sequence_data: bool = False
     force_recompute_sequence_scaler: bool = False

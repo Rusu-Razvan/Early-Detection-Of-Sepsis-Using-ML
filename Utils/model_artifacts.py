@@ -63,6 +63,8 @@ def save_preprocessing_artifact(
     prediction_horizon: int,
     feature_names: list[str],
     include_missingness_indicators: bool = True,
+    window_mode: str = "fixed",
+    min_history_hours: int = 6,
 ) -> Path:
     payload = {
         "artifact_type": "sepsis_tabular_preprocessing",
@@ -71,6 +73,8 @@ def save_preprocessing_artifact(
         "window_size": int(window_size),
         "prediction_horizon": int(prediction_horizon),
         "include_missingness_indicators": bool(include_missingness_indicators),
+        "window_mode": str(window_mode),
+        "min_history_hours": int(min_history_hours),
         "feature_names": list(feature_names),
     }
     return save_pickle_artifact(payload, path)

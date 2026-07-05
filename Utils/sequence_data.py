@@ -30,23 +30,48 @@ SEQUENCE_PRECOMPUTED_FILES = {
 class SequenceStandardizer:
     mean: np.ndarray
     std: np.ndarray
+    mask_feature_index: int | None = None
 
     def transform(self, X: np.ndarray) -> np.ndarray:
-        return (X - self.mean.reshape(1, 1, -1)) / self.std.reshape(1, 1, -1)
+        transformed = (X - self.mean.reshape(1, 1, -1)) / self.std.reshape(1, 1, -1)
+        if self.mask_feature_index is not None:
+            mask_idx = int(self.mask_feature_index)
+            valid_mask = X[:, :, mask_idx] > 0.5
+            transformed[:, :, mask_idx] = X[:, :, mask_idx]
+            clinical_indices = [idx for idx in range(X.shape[2]) if idx != mask_idx]
+            transformed[:, :, clinical_indices] = np.where(
+                valid_mask[:, :, None],
+                transformed[:, :, clinical_indices],
+                0.0,
+            )
+        return transformed
 
     def save(self, path: str | Path) -> None:
-        np.savez(path, mean=self.mean.astype(np.float32), std=self.std.astype(np.float32))
+        mask_index = -1 if self.mask_feature_index is None else int(self.mask_feature_index)
+        np.savez(
+            path,
+            mean=self.mean.astype(np.float32),
+            std=self.std.astype(np.float32),
+            mask_feature_index=np.asarray(mask_index, dtype=np.int16),
+        )
 
     @classmethod
     def load(cls, path: str | Path) -> "SequenceStandardizer":
         data = np.load(path)
+        mask_index = int(data["mask_feature_index"]) if "mask_feature_index" in data else -1
         return cls(
             mean=data["mean"].astype(np.float32),
             std=data["std"].astype(np.float32),
+            mask_feature_index=None if mask_index < 0 else mask_index,
         )
 
     @classmethod
-    def fit(cls, X: np.ndarray, batch_size: int = 8192) -> "SequenceStandardizer":
+    def fit(
+        cls,
+        X: np.ndarray,
+        batch_size: int = 8192,
+        mask_feature_index: int | None = None,
+    ) -> "SequenceStandardizer":
         if X.ndim != 3:
             raise ValueError(f"Expected a 3D sequence array, got shape {X.shape}")
 
@@ -57,16 +82,30 @@ class SequenceStandardizer:
 
         for start in range(0, X.shape[0], batch_size):
             batch = np.asarray(X[start:start + batch_size], dtype=np.float64)
-            total_count += batch.shape[0] * batch.shape[1]
-            total_sum += batch.sum(axis=(0, 1))
-            total_sq_sum += np.square(batch).sum(axis=(0, 1))
+            if mask_feature_index is None:
+                total_count += batch.shape[0] * batch.shape[1]
+                total_sum += batch.sum(axis=(0, 1))
+                total_sq_sum += np.square(batch).sum(axis=(0, 1))
+            else:
+                mask_idx = int(mask_feature_index)
+                valid_mask = batch[:, :, mask_idx] > 0.5
+                total_count += int(valid_mask.sum())
+                total_sum += (batch * valid_mask[:, :, None]).sum(axis=(0, 1))
+                total_sq_sum += (np.square(batch) * valid_mask[:, :, None]).sum(axis=(0, 1))
 
         mean = total_sum / max(total_count, 1)
         variance = total_sq_sum / max(total_count, 1) - np.square(mean)
         variance = np.maximum(variance, 1e-8)
         std = np.sqrt(variance)
+        if mask_feature_index is not None:
+            mean[int(mask_feature_index)] = 0.0
+            std[int(mask_feature_index)] = 1.0
 
-        return cls(mean=mean.astype(np.float32), std=std.astype(np.float32))
+        return cls(
+            mean=mean.astype(np.float32),
+            std=std.astype(np.float32),
+            mask_feature_index=mask_feature_index,
+        )
 
 
 def _all_sequence_files_exist(root: Path) -> bool:
@@ -93,6 +132,8 @@ def _sequence_cache_is_compatible(root: Path, process: DataPreprocessor) -> bool
         "window_size": process.window_size,
         "prediction_horizon": process.prediction_horizon,
         "include_missingness_indicators": process.include_missingness_indicators,
+        "window_mode": process.window_mode,
+        "min_history_hours": process.min_history_hours,
         "feature_count": len(process.get_sequence_feature_names()),
     }
     return all(metadata.get(key) == value for key, value in expected.items())
@@ -104,6 +145,8 @@ def _save_sequence_cache_metadata(root: Path, process: DataPreprocessor) -> None
         "window_size": process.window_size,
         "prediction_horizon": process.prediction_horizon,
         "include_missingness_indicators": process.include_missingness_indicators,
+        "window_mode": process.window_mode,
+        "min_history_hours": process.min_history_hours,
         "feature_count": len(process.get_sequence_feature_names()),
     }
     with _sequence_cache_metadata_path(root).open("w", encoding="utf-8") as f:
@@ -134,6 +177,8 @@ def _save_sequence_preprocessing_artifact(
         prediction_horizon=process.prediction_horizon,
         feature_names=process.get_engineered_feature_names(),
         include_missingness_indicators=process.include_missingness_indicators,
+        window_mode=process.window_mode,
+        min_history_hours=process.min_history_hours,
     )
 
 
@@ -230,20 +275,21 @@ def load_or_fit_sequence_standardizer(
     X_train: np.ndarray,
     scaler_path: str | Path,
     force_recompute: bool = False,
+    mask_feature_index: int | None = None,
 ) -> SequenceStandardizer:
     scaler_path = Path(scaler_path)
     if scaler_path.exists() and not force_recompute:
         scaler = SequenceStandardizer.load(scaler_path)
         expected_features = int(X_train.shape[2])
-        if scaler.mean.shape[0] == expected_features:
+        if scaler.mean.shape[0] == expected_features and scaler.mask_feature_index == mask_feature_index:
             print(f"Loading sequence scaler from {scaler_path}\n")
             return scaler
         print(
-            "Sequence scaler feature count does not match current preprocessing; "
+            "Sequence scaler does not match current preprocessing; "
             "refitting scaler.\n"
         )
 
     print("Fitting sequence scaler on train split\n")
-    scaler = SequenceStandardizer.fit(X_train)
+    scaler = SequenceStandardizer.fit(X_train, mask_feature_index=mask_feature_index)
     scaler.save(scaler_path)
     return scaler

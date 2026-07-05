@@ -12,7 +12,7 @@ import numpy as np
 from scipy.stats import bootstrap
 from sklearn.calibration import CalibrationDisplay
 
-from .evaluate_sepsis_score import compute_prediction_utility
+from .PhysioNet_evaluate_sepsis_score import compute_prediction_utility
 
 
 MetricFn = Callable[[np.ndarray, np.ndarray], float]

@@ -569,6 +569,8 @@ def predict_patient(
         include_missingness_indicators=bool(
             preprocessing_artifact.get("include_missingness_indicators", True)
         ),
+        window_mode=str(preprocessing_artifact.get("window_mode", "fixed")),
+        min_history_hours=int(preprocessing_artifact.get("min_history_hours", 6)),
     )
 
     patient_df = _load_patient_frame(patient_csv_path, patient_id)
@@ -647,6 +649,8 @@ def predict_patient(
         "windows_analyzed": int(X_patient.shape[0]),
         "window_size": int(process.window_size),
         "prediction_horizon": int(process.prediction_horizon),
+        "window_mode": process.window_mode,
+        "min_history_hours": int(process.min_history_hours),
         "threshold": threshold,
         "threshold_percent": threshold_percent,
         "consecutive_windows": consecutive_windows,
@@ -749,6 +753,7 @@ def main() -> None:
     print(f"Rows read: {result['rows_read']}")
     print(f"Windows analyzed: {result['windows_analyzed']}")
     print(f"Window size: {result['window_size']} hours")
+    print(f"Window mode: {result['window_mode']} (minimum history: {result['min_history_hours']} hours)")
     print(f"Prediction horizon: {result['prediction_horizon']} hours")
     print(f"Consecutive-window rule: {result['consecutive_windows']}")
     print(result["prediction_statement"])
